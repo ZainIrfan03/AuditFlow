@@ -1,0 +1,11 @@
+.lead-drawer-title { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.lead-drawer-mark { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 10px; background: var(--green-soft); color: #447d59; font-size: 20px; font-weight: 800; }
+.lead-drawer-title h3 { font-size: 20px; line-height: 1.5; font-weight: 800; letter-spacing: -.6px; }
+.lead-drawer-badges { display: flex; gap: 30px; padding-bottom: 22px; border-bottom: 1px solid #e8efea; }
+.lead-drawer-badges > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.lead-drawer-badges > div > span:first-child { color: #96a49b; font-size: 10px; }
+.lead-detail-list { display: grid; gap: 20px; margin: 24px 0; }
+.lead-detail-list dt { margin-bottom: 5px; color: #93a298; font-size: 10px; }
+.lead-detail-list dd { margin: 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.lead-drawer-note { padding: 14px; border-radius: 9px; background: #f3f7f4; color: #829b8b; font-size: 11px; line-height: 1.8; }
+

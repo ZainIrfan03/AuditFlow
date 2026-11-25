@@ -1,0 +1,6 @@
+.pagination { display: flex; align-items: center; gap: 12px; }
+.pagination button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #e1e9e4; border-radius: 7px; color: #638371; background: #fff; }
+.pagination button:hover:not(:disabled) { background: var(--green-soft); border-color: var(--green-border); }
+.pagination button:disabled { opacity: .35; cursor: default; }
+.pagination > span { font-size: 11px; color: #869a8d; }
+.pagination strong { color: #3e684e; font-weight: 750; }

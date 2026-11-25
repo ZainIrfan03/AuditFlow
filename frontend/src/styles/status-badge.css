@@ -1,0 +1,6 @@
+.status-badge { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 650; line-height: 1.4; }
+.status-badge--success { background: #e5f8ed; color: #167344; }
+.status-badge--warning { background: #fff6e5; color: #986b20; }
+.status-badge--danger { background: #fff0ed; color: #a34835; }
+.status-badge--neutral { background: #f0f3f1; color: #6d7a72; }
+.status-badge--info { background: #eef3fb; color: #547297; }

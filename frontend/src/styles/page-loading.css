@@ -1,0 +1,4 @@
+.page-loading { min-height: 100dvh; display: flex; align-items: center; justify-content: center; gap: 11px; color: #718f7d; font-size: 13px; }
+.page-loading svg { color: var(--green); animation: page-loading-spin .8s linear infinite; }
+@keyframes page-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .page-loading svg { animation: none; } }

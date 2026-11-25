@@ -1,0 +1,67 @@
+.contact-section {
+  background: var(--blue);
+  border-bottom: 1px solid #dfe7f8;
+  min-height: calc(100dvh - 80px);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: start;
+  gap: 80px;
+}
+
+.contact-copy { padding-top: 24px; }
+.contact-copy h1 {
+  margin: 24px 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.23;
+  letter-spacing: -1.5px;
+}
+.contact-copy > p { color: var(--muted); font-size: 16px; line-height: 1.8; }
+.contact-points { display: grid; gap: 26px; margin-top: 36px; }
+.contact-points li { display: flex; align-items: flex-start; gap: 14px; }
+.contact-points li > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #aff7da;
+  color: var(--green);
+}
+.contact-points h3 { margin-bottom: 5px; font-size: 16px; font-weight: 750; }
+.contact-points p { color: var(--muted); font-size: 14px; line-height: 1.8; }
+.contact-form {
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px -20px #18253940;
+}
+.contact-form-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+.contact-form-heading h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.6px; }
+.contact-form-heading p { margin-top: 5px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.contact-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; }
+.contact-availability { display: flex; align-items: flex-start; gap: 8px; margin: 20px 0; color: #647087; font-size: 12px; line-height: 1.7; }
+.contact-availability svg { margin-top: 3px; }
+.contact-submit { width: 100%; border: 0; }
+.contact-feedback { margin-top: 16px; padding: 12px 14px; border-radius: 7px; background: #eff3ff; color: #44516a; font-size: 13px; line-height: 1.7; }
+.contact-feedback--error { background: #fff1f3; color: #a51e2e; }
+
+@media (max-width: 950px) {
+  .contact-grid { grid-template-columns: 1fr; gap: 36px; }
+  .contact-copy { max-width: 650px; padding-top: 0; }
+  .contact-form { width: 100%; }
+}
+@media (max-width: 700px) {
+  .contact-copy h1 { font-size: 32px; letter-spacing: -1px; }
+  .contact-copy > p { font-size: 15px; }
+  .contact-form { padding: 24px 20px; }
+  .contact-form-heading h3 { font-size: 20px; }
+  .contact-form-heading p { font-size: 12px; }
+  .contact-fields { grid-template-columns: 1fr; gap: 20px; }
+  .contact-points { margin-top: 28px; gap: 22px; }
+}

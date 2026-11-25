@@ -1,0 +1,7 @@
+.select-field { min-width: 0; }
+.select-field > label { display: block; margin-bottom: 7px; color: #526f5f; font-size: 12px; font-weight: 650; }
+.select-field-control { position: relative; }
+.select-field-control select { appearance: none; width: 100%; min-height: 41px; padding: 10px 34px 10px 12px; border: 1px solid #dfe7e2; border-radius: 8px; background: #fbfdfc; color: var(--text-primary); font: inherit; font-size: 12px; }
+.select-field-control select:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.select-field-control > svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #7a9585; }
+.select-field-control select[aria-invalid="true"] { border-color: #b94343; }

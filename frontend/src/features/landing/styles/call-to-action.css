@@ -1,0 +1,45 @@
+.cta-section { padding: 72px 0 88px; }
+.cta-panel {
+  padding: 44px 48px 26px;
+  overflow: hidden;
+  border: 1px solid #21402d;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--green) 12%, transparent), transparent 60%), #0a0d0b;
+  color: #f5faf7;
+}
+.cta-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: center; gap: 64px; }
+.cta-eyebrow { color: #91c5a6; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; }
+.cta-copy h2 { margin: 15px 0 14px; font-size: 42px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.15; }
+.cta-copy h2 > span { color: var(--green); }
+.cta-copy > p { max-width: 510px; color: #a9beb1; font-size: 14px; line-height: 1.85; }
+.cta-actions { display: flex; flex-direction: column; gap: 12px; }
+.cta-actions .button { width: 100%; min-height: 46px; font-size: 13px; }
+.cta-actions .button--ghost { border: 1px solid #355040; color: #d4e3d9; background: transparent; }
+.cta-actions .button--ghost:hover { border-color: #567661; background: #ffffff08; }
+.cta-benefits { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 30px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #263d2e; }
+.cta-benefits li { display: flex; align-items: center; gap: 7px; color: #91a99a; font-size: 11px; }
+.cta-benefits svg { color: #6cac85; }
+@media (max-width: 1000px) {
+  .cta-panel { padding: 34px 32px 24px; }
+  .cta-main { grid-template-columns: minmax(0, 1fr) 220px; gap: 30px; }
+  .cta-copy h2 { font-size: 35px; }
+  .cta-copy > p { font-size: 13px; }
+  .cta-actions .button { padding-inline: 14px; font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .cta-section { padding: 52px 0 64px; }
+  .cta-panel { padding: 30px 24px 24px; border-radius: 16px; }
+  .cta-main { grid-template-columns: 1fr; gap: 24px; }
+  .cta-copy h2 { font-size: 32px; letter-spacing: -1.1px; }
+  .cta-copy > p { max-width: none; font-size: 14px; }
+  .cta-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cta-actions .button { white-space: normal; padding: 11px; line-height: 1.5; }
+  .cta-benefits { gap: 14px 20px; margin-top: 24px; padding-top: 18px; }
+  .cta-benefits li { font-size: 10px; }
+}
+@media (max-width: 420px) {
+  .cta-panel { padding: 26px 20px 22px; }
+  .cta-copy h2 { font-size: 28px; }
+  .cta-actions { grid-template-columns: 1fr; }
+  .cta-benefits { flex-direction: column; align-items: flex-start; gap: 12px; }
+}

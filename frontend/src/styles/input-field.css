@@ -1,0 +1,15 @@
+.input-field { min-width: 0; }
+.input-field--wide { grid-column: 1 / -1; }
+.input-field > label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.input-field-control { display: flex; align-items: center; min-height: 46px; gap: 10px; padding: 0 13px; border: 1px solid #dfe7e2; border-radius: 8px; background: #f9fbfa; transition: border-color .15s, box-shadow .15s; }
+.input-field-control:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 7%, transparent); background: #fff; }
+.input-field-control--invalid { border-color: #b94343; }
+.input-field-icon { color: #7c8d82; }
+.input-field-element { width: 100%; min-width: 0; padding: 12px 0; border: 0; outline: 0; color: var(--text-primary); background: transparent; font: inherit; font-size: 13px; line-height: 1.6; }
+.input-field-element::placeholder { color: #97a39b; }
+.input-field-error, .input-field-hint { margin-top: 6px; font-size: 11px; line-height: 1.7; }
+.input-field-error { color: #a12c35; }
+.input-field-hint { color: #7d8981; }
+.password-visibility { display: grid; place-items: center; align-self: stretch; padding: 6px; border: 0; background: none; color: #75877b; }
+.password-visibility:hover { color: var(--green); }
+@media (max-width: 600px) { .input-field-element { font-size: 16px; } }

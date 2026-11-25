@@ -1,0 +1,2 @@
+.unsaved-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.unsaved-dialog-actions .button { min-height: 42px; padding: 9px 13px; border: 1px solid #dbe7df; font-size: 12px; }

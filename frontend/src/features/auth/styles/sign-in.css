@@ -1,0 +1,39 @@
+.sign-in-panel { width: 100%; max-width: 560px; margin: auto; padding: 44px 40px; }
+.sign-in-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.sign-in-intro > span { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.sign-in-intro > a { color: #718277; font-size: 10px; font-weight: 650; }
+.sign-in-intro > a:hover { color: var(--green); }
+.sign-in-panel .registration-heading { margin-bottom: 30px; }
+.sign-in-panel .registration-heading h1 { font-size: 34px; letter-spacing: -1.2px; }
+.sign-in-panel .registration-heading p { font-size: 14px; line-height: 1.85; }
+.sign-in-fields { display: grid; gap: 22px; }
+.sign-in-password { position: relative; }
+.forgot-password-link { position: absolute; top: 0; right: 0; padding: 0; border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 650; line-height: 1.6; }
+.forgot-password-link:hover, .recovery-back-link:hover { text-decoration: underline; }
+.sign-in-remember { display: flex; align-items: center; gap: 9px; margin: 22px 0; cursor: pointer; color: #708076; font-size: 12px; }
+.sign-in-remember input { width: 15px; height: 15px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.sign-in-create { margin-top: 24px; padding-top: 23px; border-top: 1px solid #e8eee9; }
+.sign-in-panel .registration-preview-note { margin-top: 24px; border-top: 0; padding-top: 0; }
+.recovery-submit { margin-top: 24px; }
+.recovery-back-link { display: block; margin: 24px auto 0; padding: 4px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 750; }
+.auth-card--sign-in .auth-story { padding-block: 36px; gap: 26px; }
+.auth-card--sign-in .auth-story h2 { font-size: 36px; }
+.auth-card--sign-in .auth-story-workflow { padding: 18px; }
+.auth-card--sign-in .auth-story-workflow li { padding-bottom: 15px; }
+.auth-card--sign-in .auth-story-workflow li:last-child { padding-bottom: 0; }
+@media (max-width: 1100px) { .sign-in-panel { padding: 36px 30px; } }
+@media (max-width: 850px) {
+  .auth-card--sign-in .auth-story { padding: 28px 32px; gap: 0; }
+  .auth-card--sign-in .auth-story h2 { font-size: 30px; }
+  .sign-in-panel { max-width: none; padding: 36px 32px; }
+}
+@media (max-width: 600px) {
+  .sign-in-panel { padding: 30px 22px; }
+  .sign-in-panel .registration-heading h1 { font-size: 29px; }
+  .sign-in-panel .registration-heading p { font-size: 13px; }
+  .auth-card--sign-in .auth-story { padding: 26px 22px; }
+  .auth-card--sign-in .auth-story h2 { font-size: 28px; }
+  .sign-in-intro { gap: 10px; }
+  .sign-in-intro > span { font-size: 9px; letter-spacing: 1px; }
+  .sign-in-intro > a { font-size: 9px; }
+}
