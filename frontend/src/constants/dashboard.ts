@@ -1,21 +1,18 @@
 import { CalendarDays, CircleCheck, FileText, LayoutDashboard, ListChecks, Settings2, UsersRound, UserPlus } from 'lucide-react';
 import type { Lead } from '../types/lead';
+import { appointmentsRoute, auditsRoute, leadsRoute, reportsRoute, settingsRoute } from './routes.ts';
 
 export const workspaceNavigation = [
   { label: 'Overview', icon: LayoutDashboard, href: '/dashboard', available: true },
-  { label: 'Leads', icon: UsersRound, href: '/leads', available: true },
-  { label: 'Audits', icon: ListChecks, available: false },
-  { label: 'Reports', icon: FileText, available: false },
-  { label: 'Appointments', icon: CalendarDays, available: false },
-  { label: 'Settings', icon: Settings2, available: false },
+  { label: 'Leads', icon: UsersRound, href: leadsRoute, available: true },
+  { label: 'Audits', icon: ListChecks, href: auditsRoute, available: true },
+  { label: 'Reports', icon: FileText, href: reportsRoute, available: true },
+  { label: 'Appointments', icon: CalendarDays, href: appointmentsRoute, available: true },
+  { label: 'Settings', icon: Settings2, href: settingsRoute, available: true },
 ];
 
 export const dashboardContent = {
-  workspaceName: 'Northstar Studio',
-  workspaceInitials: 'NS',
   workspaceSubtitle: 'Agency workspace',
-  userName: 'Alex Morgan',
-  userInitials: 'AM',
   userRole: 'Workspace owner',
   navigationLabel: 'Workspace navigation',
   upcoming: 'Coming soon',
@@ -32,7 +29,7 @@ export const dashboardContent = {
   profileButton: 'Open profile menu',
   publicSite: 'View public website',
   previewLabel: 'Demo workspace',
-  greeting: 'Welcome back, Alex',
+  greeting: 'Welcome back',
   description: 'A clear view of your leads, audits, and next conversations.',
   addLead: 'Add New Lead',
   demoNotice: 'You’re exploring a sample workspace. All figures and activity below are demo data.',

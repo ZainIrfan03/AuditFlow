@@ -4,7 +4,7 @@ import { WorkspacePreviewProvider } from './contexts/WorkspacePreviewContext';
 import { ButtonLink } from './components/ui/ButtonLink';
 import { BrandLink } from './components/ui/BrandLink';
 import { PageLoading } from './components/ui/PageLoading';
-import { notFoundContent } from './constants/routes';
+import { appointmentDetailsSegment, appointmentsRoute, auditResultRoute, auditsRoute, leadsRoute, notFoundContent, reportDetailsSegment, reportsRoute, settingsRoute } from './constants/routes';
 import { manualLeadContent } from './constants/leads';
 
 const LandingPage = lazy(() => import('./features/landing/LandingPage').then((module) => ({ default: module.LandingPage })));
@@ -13,6 +13,13 @@ const CreateWorkspacePage = lazy(() => import('./features/auth/CreateWorkspacePa
 const SignInPage = lazy(() => import('./features/auth/SignInPage').then((module) => ({ default: module.SignInPage })));
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((module) => ({ default: module.DashboardPage })));
 const LeadsPage = lazy(() => import('./features/leads/LeadsPage').then((module) => ({ default: module.LeadsPage })));
+const AuditsPage = lazy(() => import('./features/audits/AuditsPage').then((module) => ({ default: module.AuditsPage })));
+const AuditResultPage = lazy(() => import('./features/audits/AuditResultPage').then((module) => ({ default: module.AuditResultPage })));
+const ReportsPage = lazy(() => import('./features/reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+const ReportDetails = lazy(() => import('./features/reports/components/ReportDetails').then((module) => ({ default: module.ReportDetails })));
+const AppointmentsPage = lazy(() => import('./features/appointments/AppointmentsPage').then((module) => ({ default: module.AppointmentsPage })));
+const AppointmentDetailsPage = lazy(() => import('./features/appointments/AppointmentDetailsPage').then((module) => ({ default: module.AppointmentDetailsPage })));
+const SettingsPage = lazy(() => import('./features/settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 const AddLeadPage = lazy(() => import('./features/leads/AddLeadPage').then((module) => ({ default: module.AddLeadPage })));
 const LeadFormSetupPage = lazy(() => import('./features/lead-form/LeadFormSetupPage').then((module) => ({ default: module.LeadFormSetupPage })));
 
@@ -28,7 +35,12 @@ const router = createBrowserRouter([{
     { path: '/register', element: <CreateWorkspacePage /> },
     { path: '/login', element: <SignInPage /> },
     { path: '/dashboard', element: <DashboardPage /> },
-    { path: '/leads', element: <LeadsPage /> },
+    { path: leadsRoute, element: <LeadsPage /> },
+    { path: auditsRoute, element: <AuditsPage /> },
+    { path: auditResultRoute, element: <AuditResultPage /> },
+    { path: reportsRoute, element: <ReportsPage />, children: [{ path: reportDetailsSegment, element: <ReportDetails /> }] },
+    { path: appointmentsRoute, element: <AppointmentsPage />, children: [{ path: appointmentDetailsSegment, element: <AppointmentDetailsPage /> }] },
+    { path: settingsRoute, element: <SettingsPage /> },
     { path: manualLeadContent.route, element: <AddLeadPage /> },
     { path: '/leads/setup', element: <LeadFormSetupPage /> },
     { path: '*', element: <NotFoundPage /> },

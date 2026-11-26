@@ -4,16 +4,25 @@ import { dashboardContent, initialDashboardActivity, initialDashboardLeads } fro
 import type { DashboardActivity } from '../constants/dashboard';
 import { demoLeadChannelName, leadFormContent } from '../constants/leads';
 import { initialLeadFormConfiguration } from '../constants/lead-form';
+import { initialWorkspaceSettings } from '../constants/settings';
 import type { Lead } from '../types/lead';
+import type { AuditRun } from '../types/audit';
 import type { LeadFormConfiguration } from '../types/lead-form';
+import type { WorkspaceSettings } from '../types/workspace-settings';
 import type { AddLeadValues } from '../features/leads/schemas/add-lead';
 
 interface WorkspacePreviewState {
   leads: Lead[];
   activity: DashboardActivity[];
   leadFormConfiguration: LeadFormConfiguration;
+  workspaceSettings: WorkspaceSettings;
+  demoAuditRetries: readonly AuditRun[];
+  queuedDemoReportIds: readonly string[];
   addDemoLead: (values: AddLeadValues) => void;
   saveLeadFormConfiguration: (values: LeadFormConfiguration) => void;
+  saveWorkspaceSettings: (values: WorkspaceSettings) => void;
+  queueDemoAuditRetry: (retry: AuditRun) => void;
+  queueDemoReportEmail: (auditId: string) => void;
 }
 
 const WorkspacePreviewContext = createContext<WorkspacePreviewState | null>(null);
@@ -26,6 +35,9 @@ export function WorkspacePreviewProvider({ children }: { children: ReactNode }) 
   const [leads, setLeads] = useState<Lead[]>(() => [...initialDashboardLeads]);
   const [activity, setActivity] = useState<DashboardActivity[]>(() => [...initialDashboardActivity]);
   const [leadFormConfiguration, setLeadFormConfiguration] = useState<LeadFormConfiguration>(() => ({ ...initialLeadFormConfiguration }));
+  const [workspaceSettings, setWorkspaceSettings] = useState<WorkspaceSettings>(initialWorkspaceSettings);
+  const [demoAuditRetries, setDemoAuditRetries] = useState<AuditRun[]>([]);
+  const [queuedDemoReportIds, setQueuedDemoReportIds] = useState<string[]>([]);
   const leadChannel = useRef<BroadcastChannel | null>(null);
 
   function insertDemoLead(lead: Lead) {
@@ -64,7 +76,21 @@ export function WorkspacePreviewProvider({ children }: { children: ReactNode }) 
     leadChannel.current?.postMessage({ id, values });
   }
 
-  return <WorkspacePreviewContext.Provider value={{ leads, activity, leadFormConfiguration, addDemoLead, saveLeadFormConfiguration: setLeadFormConfiguration }}>{children}</WorkspacePreviewContext.Provider>;
+  function queueDemoAuditRetry(retry: AuditRun) {
+    setDemoAuditRetries((previousRetries) => previousRetries.some(({ id }) => id === retry.id)
+      ? previousRetries
+      : [retry, ...previousRetries]);
+  }
+
+  function queueDemoReportEmail(auditId: string) {
+    setQueuedDemoReportIds((previousIds) => previousIds.includes(auditId) ? previousIds : [...previousIds, auditId]);
+  }
+
+  return (
+    <WorkspacePreviewContext.Provider value={{ leads, activity, leadFormConfiguration, workspaceSettings, demoAuditRetries, queuedDemoReportIds, addDemoLead, saveLeadFormConfiguration: setLeadFormConfiguration, saveWorkspaceSettings: setWorkspaceSettings, queueDemoAuditRetry, queueDemoReportEmail }}>
+      {children}
+    </WorkspacePreviewContext.Provider>
+  );
 }
 
 export function useWorkspacePreview() {

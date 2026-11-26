@@ -5,6 +5,7 @@
 .workspace-identity { display: flex; align-items: center; gap: 10px; padding: 13px 10px; margin: 28px 0 25px; border: 1px solid #293a30; border-radius: 10px; background: #162018; }
 .workspace-identity > span { display: grid; place-items: center; flex-shrink: 0; width: 31px; height: 31px; border-radius: 7px; background: #25432f; color: #8bd5a8; font-size: 11px; font-weight: 800; }
 .workspace-identity strong { display: block; font-size: 13px; font-weight: 700; color: #e4ede7; }
+.workspace-identity strong, .sidebar-user strong, .workspace-profile-menu > strong { overflow-wrap: anywhere; }
 .workspace-identity p { margin-top: 3px; color: #7f9789; font-size: 10px; }
 .workspace-navigation { display: flex; flex-direction: column; gap: 7px; }
 .workspace-navigation > a, .workspace-navigation > button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #a6b9ac; font-size: 14px; font-weight: 600; text-align: left; }

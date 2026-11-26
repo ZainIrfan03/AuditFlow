@@ -1,0 +1,13 @@
+import type { Lead } from './lead';
+
+export interface Appointment {
+  id: string;
+  leadId: string;
+  auditId?: string;
+  startsAt: string;
+  durationMinutes: number;
+  bookingTimeZone: string;
+  status: 'scheduled' | 'completed' | 'canceled';
+}
+
+export type AppointmentRecord = Appointment & { lead: Lead };
