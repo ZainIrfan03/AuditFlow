@@ -6,9 +6,11 @@ export interface Appointment {
   auditId?: string;
   source?: 'report' | 'direct';
   startsAt: string;
+  bookedAt: string;
+  canceledAt?: string;
   durationMinutes: number;
   bookingTimeZone: string;
-  status: 'scheduled' | 'completed' | 'canceled';
+  status: 'scheduled' | 'canceled';
 }
 
 export type AppointmentRecord = Appointment & { lead: Lead };

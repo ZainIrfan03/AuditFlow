@@ -3,18 +3,18 @@ import { Link } from 'react-router-dom';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { appointmentContent } from '../../../constants/appointments';
 import { demoJourneyContent, demoJourneySteps } from '../../../constants/demo-journey';
-import { auditScopeOptions } from '../../../constants/leads';
+import { auditScopeOptions, crmStageLabels } from '../../../constants/leads';
 import { appointmentDetailsPath, auditResultPath, leadDetailsPath, reportDetailsPath } from '../../../constants/routes';
 import type { Appointment } from '../../../types/appointment';
 import type { AuditRun } from '../../../types/audit';
 import type { LeadFormConfiguration } from '../../../types/lead-form';
-import type { Lead } from '../../../types/lead';
+import type { LeadRecord } from '../../../types/lead';
 import { formatAppointmentDate, formatAppointmentTime, timeZoneLabel } from '../../appointments/lib/appointment-dates';
 import { AuditModuleResults } from '../../audits/components/AuditModuleResults';
 import '../../audits/styles/audits.css';
 
 export interface DemoJourneyRecords {
-  lead: Lead;
+  lead: LeadRecord;
   audit: AuditRun;
   appointment: Appointment;
 }
@@ -109,7 +109,7 @@ export function DemoJourneyStage({ step, records: { lead, audit, appointment }, 
             </div>
             <dl className="demo-record-fields">
               <div><dt>{demoJourneyContent.contact}</dt><dd>{lead.contactName}</dd></div>
-              <div><dt>{appointmentContent.crmStage}</dt><dd>{lead.crmStage}</dd></div>
+              <div><dt>{appointmentContent.crmStage}</dt><dd>{crmStageLabels['meeting-scheduled']}</dd></div>
             </dl>
           </div>
           <DemoStageLink to={appointmentDetailsPath(appointment.id)} label={demoJourneyContent.openAppointment} />

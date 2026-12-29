@@ -388,7 +388,7 @@
   .audit-runs-table tbody tr > :first-child, .audit-runs-table tbody tr > :last-child { padding-inline: 0; }
   .audit-runs-table tbody th { grid-column: 1 / -1; }
   .audit-runs-table tbody tr > :last-child { align-self: end; }
-  .audit-mobile-label { display: block; margin-bottom: 3px; color: var(--audit-muted); font-size: 11px; font-weight: 700; }
+  .audit-mobile-label { display: block; margin-bottom: 3px; color: var(--audit-muted); font-size: 12px; font-weight: 700; }
 }
 
 @media (max-width: 520px) {
@@ -400,3 +400,13 @@
   .audit-filters select { font-size: 16px; }
   .audit-result-page .audits-page-heading { flex-wrap: wrap; }
 }
+
+.audit-overall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.audit-overall p { display: grid; gap: 3px; padding: 11px 12px; border-radius: 8px; background: var(--audit-wash); }
+.audit-overall span { color: var(--audit-muted); font-size: 12px; font-weight: 700; }
+.audit-overall strong { font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.audit-overall small { color: var(--audit-muted); font-size: 12px; font-weight: 650; letter-spacing: 0; }
+.audit-result-summary dd small { display: block; color: var(--audit-muted); font-size: 12px; font-weight: 500; }
+.audit-module-metrics { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.audit-result-actions p .status-badge { margin-left: auto; }
+.audit-category-link { display: block; margin-top: 4px; color: var(--green-ink); font-size: 12px; font-weight: 700; text-decoration: underline; }

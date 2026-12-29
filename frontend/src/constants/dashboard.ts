@@ -1,5 +1,5 @@
-import { CalendarDays, CircleCheck, FileText, LayoutDashboard, ListChecks, Settings2, UsersRound, UserPlus } from 'lucide-react';
-import type { Lead } from '../types/lead';
+import { CalendarDays, FileText, LayoutDashboard, ListChecks, Settings2, UsersRound } from 'lucide-react';
+import type { LeadRecord } from '../types/lead';
 import { appointmentsRoute, auditsRoute, dashboardRoute, leadsRoute, reportsRoute, settingsRoute } from './routes.ts';
 
 export const workspaceNavigation = [
@@ -13,11 +13,10 @@ export const workspaceNavigation = [
 
 export const dashboardContent = {
   workspaceSubtitle: 'Agency workspace',
-  userRole: 'Workspace owner',
+  userRole: 'Agency user',
   navigationLabel: 'Workspace navigation',
   upcoming: 'Coming soon',
   sidebarNote: 'Your agency. One connected workflow.',
-  exitLabel: 'Exit preview',
   overviewLabel: 'Overview',
   playDemoJourney: 'Play Demo Journey',
   breadcrumb: 'Workspace',
@@ -38,52 +37,40 @@ export const dashboardContent = {
   viewAllLeads: 'View all leads',
   showLess: 'Show recent leads',
   searchResultsLabel: 'matching leads',
-  leadsCountLabel: 'leads in this preview',
+  leadsCountLabel: 'leads',
   businessColumn: 'Business',
   scopeColumn: 'Audit scope',
+  stageColumn: 'CRM stage',
+  pipelineTitle: 'Pipeline',
+  pipelineDescription: 'Leads in each CRM stage.',
   statusColumn: 'Audit status',
-  priorityColumn: 'Priority',
+  priorityColumn: 'Priority score',
   actionColumn: 'Details',
   viewLead: 'View lead',
   noResultsTitle: 'No leads found',
   noResultsDescription: 'Try another business name, contact, or website.',
   activityTitle: 'Recent activity',
-  activityDescription: 'The latest steps in your sample pipeline.',
+  activityDescription: 'The latest steps in your pipeline.',
   sampleLabel: 'Sample',
-  activityFooter: 'Updates will sync when your backend is connected.',
-  leadSaved: 'Demo lead added. It will stay here until you refresh.',
-  justNow: 'Just now',
-  newLeadActivity: 'Lead added',
-  newLeadActivityDescription: 'was added manually to the sample workspace.',
   closeDialog: 'Close dialog',
 };
 
 export const dashboardStats = [
-  { key: 'leads', label: 'Total leads', detail: 'In your sample workspace', icon: UsersRound },
-  { key: 'audits', label: 'Completed audits', detail: 'Finished audit runs', icon: CircleCheck },
-  { key: 'reports', label: 'Reports ready', detail: 'Available client reports', icon: FileText },
-  { key: 'bookings', label: 'Booked consultations', detail: 'Verified sample bookings', icon: CalendarDays },
+  { key: 'leads', label: 'Total leads', detail: 'In your workspace', icon: UsersRound },
+  { key: 'auditsInProgress', label: 'Audits in progress', detail: 'Queued or running', icon: ListChecks },
+  { key: 'awaitingApproval', label: 'Reports to approve', detail: 'Drafts waiting for your review', icon: FileText },
+  { key: 'upcomingConsultations', label: 'Upcoming consultations', detail: 'Scheduled meetings', icon: CalendarDays },
 ] as const;
 
-export interface DashboardActivity { id: string; type: 'booking' | 'report' | 'audit' | 'lead'; title: string; description: string; time: string }
-export const activityIcons = { booking: CalendarDays, report: FileText, audit: CircleCheck, lead: UserPlus };
-
-export const initialDashboardActivity: DashboardActivity[] = [
-  { id: 'activity-booking', type: 'booking', title: 'Consultation booked', description: 'Evergreen Plumbing · Discovery call', time: '18 min ago' },
-  { id: 'activity-report', type: 'report', title: 'Report generated', description: 'Summit Roofing · Branded report ready', time: '1 hr ago' },
-  { id: 'activity-audit', type: 'audit', title: 'Website audit completed', description: 'Apex Dental Group · Findings available', time: '2 hr ago' },
-  { id: 'activity-lead', type: 'lead', title: 'New lead received', description: 'Cedar HVAC · Agency lead form', time: '3 hr ago' },
-];
-
 const leadDefaults = { phone: '', location: '', mapsUrl: '', source: 'Hosted form · demo' };
-export const initialDashboardLeads: Lead[] = [
-  { ...leadDefaults, id: 'lead-evergreen', businessName: 'Evergreen Plumbing', website: 'https://evergreen.example', contactName: 'Jordan Lee', email: 'jordan@evergreen.example', auditScope: 'all', auditStatus: 'completed', priority: 'high', crmStage: 'Meeting Booked', reportReady: true, consultationBooked: true },
-  { ...leadDefaults, id: 'lead-summit', businessName: 'Summit Roofing', website: 'https://summit.example', contactName: 'Sam Wilson', email: 'sam@summit.example', auditScope: 'technical', auditStatus: 'completed', priority: 'medium', crmStage: 'Report Ready', reportReady: true, consultationBooked: false },
-  { ...leadDefaults, id: 'lead-cedar', businessName: 'Cedar HVAC Solutions', website: 'https://cedar.example', contactName: 'Taylor Reed', email: 'taylor@cedar.example', auditScope: 'local', auditStatus: 'processing', priority: 'not-scored', crmStage: 'Audit Running', reportReady: false, consultationBooked: false },
-  { ...leadDefaults, id: 'lead-apex', businessName: 'Apex Dental Group', website: 'https://apex.example', contactName: 'Morgan Ellis', email: 'morgan@apex.example', auditScope: 'optimization', auditStatus: 'completed', priority: 'high', crmStage: 'Report Ready', reportReady: true, consultationBooked: false },
-  { ...leadDefaults, id: 'lead-beacon', businessName: 'Beacon Law Associates', website: 'https://beacon.example', contactName: 'Casey Parker', email: 'casey@beacon.example', auditScope: 'all', auditStatus: 'partial', priority: 'medium', crmStage: 'Review Needed', reportReady: false, consultationBooked: false },
-  { ...leadDefaults, id: 'lead-maple', businessName: 'Maple Wellness', website: 'https://maple.example', contactName: 'Avery Quinn', email: 'avery@maple.example', auditScope: 'all', auditStatus: 'completed', priority: 'medium', crmStage: 'Meeting Booked', reportReady: true, consultationBooked: true },
-  { ...leadDefaults, id: 'lead-arch', businessName: 'Arch Design Studio', website: 'https://arch.example', contactName: 'Jamie Chen', email: 'jamie@arch.example', auditScope: 'technical', auditStatus: 'not-started', priority: 'not-scored', crmStage: 'New lead', reportReady: false, consultationBooked: false },
+export const initialDashboardLeads: LeadRecord[] = [
+  { ...leadDefaults, id: 'lead-evergreen', createdAt: '2026-11-14T13:29:00Z', businessName: 'Evergreen Plumbing', website: 'https://evergreen.example', contactName: 'Jordan Lee', email: 'jordan@evergreen.example', phone: '+1 202-555-0148', location: 'Denver, CO', auditScope: 'all' },
+  { ...leadDefaults, id: 'lead-summit', createdAt: '2026-11-22T09:09:00Z', businessName: 'Summit Roofing', website: 'https://summit.example', contactName: 'Sam Wilson', email: 'sam@summit.example', phone: '+1 202-555-0119', auditScope: 'technical' },
+  { ...leadDefaults, id: 'lead-cedar', createdAt: '2026-11-25T09:29:00Z', businessName: 'Cedar HVAC Solutions', website: 'https://cedar.example', contactName: 'Taylor Reed', email: 'taylor@cedar.example', location: 'Austin, TX', auditScope: 'local' },
+  { ...leadDefaults, id: 'lead-apex', createdAt: '2026-11-23T11:44:00Z', businessName: 'Apex Dental Group', website: 'https://apex.example', contactName: 'Morgan Ellis', email: 'morgan@apex.example', phone: '+1 202-555-0133', location: 'Phoenix, AZ', auditScope: 'optimization', manualCategory: 'Clinic' },
+  { ...leadDefaults, id: 'lead-beacon', createdAt: '2026-11-25T08:14:00Z', businessName: 'Beacon Law Associates', website: 'https://beacon.example', contactName: 'Casey Parker', email: 'casey@beacon.example', phone: '+1 202-555-0107', auditScope: 'all' },
+  { ...leadDefaults, id: 'lead-maple', createdAt: '2026-11-22T13:59:00Z', businessName: 'Maple Wellness', website: 'https://maple.example', contactName: 'Avery Quinn', email: 'avery@maple.example', phone: '+1 202-555-0172', location: 'Portland, OR', auditScope: 'all' },
+  { ...leadDefaults, id: 'lead-arch', createdAt: '2026-11-25T10:15:00Z', businessName: 'Arch Design Studio', website: 'https://arch.example', contactName: 'Jamie Chen', email: 'jamie@arch.example', auditScope: 'technical' },
 ];
 
 export const dashboardSettings = { recentLeadLimit: 5, activityLimit: 5 };

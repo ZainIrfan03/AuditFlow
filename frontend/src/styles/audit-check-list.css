@@ -1,0 +1,8 @@
+.audit-check-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); column-gap: 24px; margin-top: 14px; }
+.audit-check-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--surface-line); font-size: 13px; }
+.audit-check-list small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.check-state { display: inline-flex; align-items: center; gap: 5px; flex: none; font-size: 12px; font-weight: 700; }
+.check-state--passed { color: var(--green-ink); }
+.check-state--warning { color: var(--warning-ink); }
+.check-state--failed { color: var(--danger-ink); }
+.check-state--not-checked, .check-state--inapplicable { color: var(--text-muted); }

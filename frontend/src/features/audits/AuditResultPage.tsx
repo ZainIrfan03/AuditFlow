@@ -1,24 +1,32 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Info } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { WorkspaceLayout } from '../../components/layout/WorkspaceLayout';
+import { apiMessages } from '../../constants/api';
 import { auditsContent } from '../../constants/audits';
 import { auditResultPath, auditsRoute } from '../../constants/routes';
+import { liveAuditContent } from '../../constants/live-workspace';
+import { getErrorMessage } from '../../lib/api-client';
 import { getAuditComparison } from '../../lib/audit-comparison';
-import type { AuditRecord, AuditRun } from '../../types/audit';
+import { isAuditActive } from '../../lib/lead-workflow';
+import { getReportState } from '../../lib/report-state';
+import type { AuditRun } from '../../types/audit';
 import { AuditResultContent } from './components/AuditResultContent';
 import { AuditComparison } from './components/AuditComparison';
-import { useAuditPreview } from './hooks/useAuditPreview';
+import { useAuditDetails } from './hooks/useAuditDetails';
 import './styles/audits.css';
 
 export function AuditResultPage() {
   const { auditId } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { audits, queueDemoAuditRetry, queuedDemoReportIds } = useAuditPreview();
+  const { isLive, audits, retryAudit, reportChanges, isLoading, error, reload } = useAuditDetails(auditId);
+  const [retryError, setRetryError] = useState('');
   const audit = audits.find(({ id }) => id === auditId);
+  const isUnavailable = !audit && !isLoading && !error;
   const comparison = audit && getAuditComparison(audit, audits);
   const queuedRetry = audits.find(({ retryOf }) => retryOf && retryOf === auditId);
+  const hasActiveAudit = audits.some((run) => run.leadId === audit?.leadId && isAuditActive(run));
   const historySearch = typeof state?.auditHistorySearch === 'string' ? state.auditHistorySearch : '';
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -27,19 +35,14 @@ export function AuditResultPage() {
     headingRef.current?.focus({ preventScroll: true });
   }, [auditId]);
 
-  function retryAudit(failedRun: AuditRecord) {
-    const retry: AuditRun = {
-      id: `${failedRun.id}-retry`,
-      leadId: failedRun.leadId,
-      scope: failedRun.scope,
-      status: 'queued',
-      requestedAt: new Date().toISOString(),
-      retryOf: failedRun.id,
-      modules: failedRun.modules.map(({ type, total }) => ({ type, total, status: 'queued', checked: 0, findings: [] })),
-    };
-
-    queueDemoAuditRetry(retry);
-    navigate(auditResultPath(retry.id), { state: { auditHistorySearch: historySearch } });
+  async function startRetry(failedRun: AuditRun) {
+    setRetryError('');
+    try {
+      const retryId = await retryAudit(failedRun);
+      navigate(auditResultPath(retryId), { state: { auditHistorySearch: historySearch } });
+    } catch (error) {
+      setRetryError(getErrorMessage(error));
+    }
   }
 
   return (
@@ -50,20 +53,26 @@ export function AuditResultPage() {
         </Link>
         <header className="audits-page-heading">
           <div>
-            <h1 ref={headingRef} tabIndex={-1}>{audit?.lead.businessName ?? auditsContent.missingRunTitle}</h1>
-            <p>{audit?.lead.website ?? auditsContent.missingRunDescription}</p>
+            <h1 ref={headingRef} tabIndex={-1}>{audit?.lead.businessName ?? (isUnavailable ? auditsContent.missingRunTitle : auditsContent.title)}</h1>
+            <p>{audit?.lead.website ?? (isUnavailable ? auditsContent.missingRunDescription : liveAuditContent.loading)}</p>
           </div>
-          {audit && <span className="audit-demo-label"><Info size={15} aria-hidden="true" />{auditsContent.demoLabel}</span>}
+          {audit && !isLive && <span className="audit-demo-label"><Info size={15} aria-hidden="true" />{auditsContent.demoLabel}</span>}
         </header>
+        {error && !audit && (
+          <div role="alert"><p>{getErrorMessage(error)}</p><button className="button button--secondary" type="button" onClick={() => void reload()}>{apiMessages.retry}</button></div>
+        )}
+        {retryError && <p className="input-field-error" role="alert">{retryError}</p>}
         {comparison && <AuditComparison comparison={comparison} />}
         {audit && (
           <AuditResultContent
             key={audit.id}
             audit={audit}
-            isReportApproved={audit.report === 'partial' && queuedDemoReportIds.includes(audit.id)}
+            reportStatus={getReportState(audit.id, reportChanges)?.status}
             queuedRetryId={queuedRetry?.id}
+            hasActiveAudit={hasActiveAudit}
             historySearch={historySearch}
-            onRetry={() => retryAudit(audit)}
+            isLive={isLive}
+            onRetry={() => void startRetry(audit)}
           />
         )}
       </div>

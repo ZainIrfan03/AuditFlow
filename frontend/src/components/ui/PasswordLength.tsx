@@ -1,4 +1,5 @@
-import { authContent, registrationRules } from '../../../constants/auth';
+import { authContent, registrationRules } from '../../constants/auth';
+import '../../styles/password-length.css';
 
 export function PasswordLength({ password }: { password: string }) {
   const lengthLevel = password.length === 0 ? 0 : password.length < registrationRules.minimumPasswordLength ? 1 : password.length < registrationRules.longPasswordLength ? 2 : 3;

@@ -4,14 +4,14 @@ import { Link } from 'react-router-dom';
 import { WorkspaceLayout } from '../../components/layout/WorkspaceLayout';
 import { demoJourneyContent, demoJourneyRecords, demoJourneySteps } from '../../constants/demo-journey';
 import { dashboardRoute } from '../../constants/routes';
-import { useWorkspacePreview } from '../../contexts/WorkspacePreviewContext';
+import { useWorkspace } from '../../contexts/workspace-context';
 import { DemoJourneyStage } from './components/DemoJourneyStage';
 import type { DemoJourneyRecords } from './components/DemoJourneyStage';
 import { useDemoJourneyPlayback } from './hooks/useDemoJourneyPlayback';
 import './styles/demo-journey.css';
 
 function DemoJourneyPlayer({ records }: { records: DemoJourneyRecords }) {
-  const { leadFormConfiguration, workspaceSettings } = useWorkspacePreview();
+  const { leadFormConfiguration, workspaceSettings } = useWorkspace();
   const { stepIndex, isPlaying, isComplete, setPlaying, selectStep, replay } = useDemoJourneyPlayback();
   const step = demoJourneySteps[stepIndex];
 

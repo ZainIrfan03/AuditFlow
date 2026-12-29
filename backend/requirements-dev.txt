@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.2.0
+
+# PostgreSQL and a Redis-compatible server for local development without Docker.
+fakeredis==2.42.1
+pixeltable-pgserver==0.7.2

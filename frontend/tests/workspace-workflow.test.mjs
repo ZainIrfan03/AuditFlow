@@ -8,7 +8,7 @@ import { initialWorkspaceSettings } from '../src/constants/settings.ts';
 import { workflowContent } from '../src/constants/workspace-workflow.ts';
 import { getAuditComparison } from '../src/lib/audit-comparison.ts';
 import { getAuditReadiness } from '../src/lib/audit-readiness.ts';
-import { qualifyLead } from '../src/lib/lead-qualification.ts';
+import { getLeadPriority } from '../src/lib/lead-priority.ts';
 import { getLeadWorkflow } from '../src/lib/lead-workflow.ts';
 import { createReportSnapshot } from '../src/lib/report-snapshot.ts';
 import { getLeadActions } from '../src/lib/workspace-actions.ts';
@@ -20,25 +20,53 @@ test('readiness evaluates each selected module and recognizes a Maps link', () =
   assert.deepEqual(getAuditReadiness({ ...input, website: 'https:studio.example', auditScope: 'local' }), [{ type: 'local', missing: 'website' }]);
 });
 
-test('priority uses verified findings and requires full coverage before assigning low', () => {
-  const evergreen = demoAuditRuns.find(({ id }) => id === 'audit-evergreen-all');
-  assert.equal(qualifyLead({ email: '' }, evergreen).priority, 'high');
-  const partial = demoAuditRuns.find(({ id }) => id === 'audit-beacon-all');
-  assert.equal(qualifyLead({ email: 'contact@example.com' }, partial).priority, 'medium');
-  const partialWithoutFindings = { ...partial, modules: partial.modules.map((module) => ({ ...module, findings: [] })) };
-  assert.equal(qualifyLead({ email: 'contact@example.com' }, partialWithoutFindings).priority, 'not-scored');
+const findLead = (id) => initialDashboardLeads.find((lead) => lead.id === id);
+const findAudit = (id) => demoAuditRuns.find((audit) => audit.id === id);
+const workflowFor = (lead, changes = {}, runs = demoAuditRuns, appointments = demoAppointments) => getLeadWorkflow(lead, runs, appointments, changes);
+
+test('priority follows the four-factor formula', () => {
+  assert.equal(getLeadPriority({ phone: '', location: '' }).score, 30);
+  assert.equal(getLeadPriority({ phone: '1', location: 'Austin' }).score, 50);
+
+  // Evergreen scores 92, 88, and 83: overall 88, listing matched, full coverage, both contact details.
+  const { score, factors } = getLeadPriority(findLead('lead-evergreen'), findAudit('audit-evergreen-all'));
+  assert.deepEqual(factors.map(({ value }) => value), [12, 100, 100, 100]);
+  assert.equal(score, 65);
 });
 
-test('approved partial reports leave attention and keep their linked report route', () => {
-  const beacon = initialDashboardLeads.find(({ id }) => id === 'lead-beacon');
-  const awaitingReview = getLeadWorkflow(beacon, demoAuditRuns, demoAppointments, []);
-  assert.equal(awaitingReview.crmStage, workflowContent.reviewStage);
-  assert.equal(getLeadActions(beacon, awaitingReview, []).nextAction.label, workflowContent.partialReview);
+test('stages follow report delivery and bookings, never audit status', () => {
+  const stageOf = (id, ...options) => workflowFor(findLead(id), ...options).crmStage;
+  assert.equal(stageOf('lead-cedar'), 'new-lead');
+  assert.equal(stageOf('lead-beacon'), 'audit-completed');
+  assert.equal(stageOf('lead-beacon', { 'audit-beacon-all': { status: 'approved', emailStatus: 'queued' } }), 'audit-completed');
+  assert.equal(stageOf('lead-summit'), 'audit-completed');
+  assert.equal(stageOf('lead-apex', {}, demoAuditRuns, []), 'report-sent');
+  assert.equal(stageOf('lead-evergreen'), 'meeting-scheduled');
+  assert.equal(stageOf('lead-apex', { 'audit-apex-optimization': { status: 'revoked' } }, demoAuditRuns, []), 'report-sent');
+});
 
-  const queuedReportIds = ['audit-beacon-all'];
-  const approved = getLeadWorkflow(beacon, demoAuditRuns, demoAppointments, queuedReportIds);
-  assert.equal(approved.crmStage, workflowContent.readyStage);
-  assert.deepEqual(getLeadActions(beacon, approved, queuedReportIds), {
+test('a canceled meeting keeps the stage and asks for follow-up until the lead is closed', () => {
+  const apex = workflowFor(findLead('lead-apex'));
+  assert.equal(apex.crmStage, 'meeting-scheduled');
+  assert.equal(apex.needsFollowUp, true);
+  assert.equal(getLeadActions(findLead('lead-apex'), apex).nextAction.label, workflowContent.canceledMeeting);
+
+  const closedLead = { ...findLead('lead-apex'), closedAt: '2026-12-01T00:00:00Z' };
+  const closed = workflowFor(closedLead);
+  assert.equal(closed.crmStage, 'closed');
+  assert.equal(closed.needsFollowUp, false);
+  assert.deepEqual(getLeadActions(closedLead, closed).attention, []);
+});
+
+test('every draft report needs approval, including complete ones', () => {
+  const evergreen = findLead('lead-evergreen');
+  const draft = workflowFor(evergreen, { 'audit-evergreen-all': { status: 'draft' } });
+  assert.equal(getLeadActions(evergreen, draft).nextAction.label, workflowContent.approveReport);
+
+  const beacon = findLead('lead-beacon');
+  assert.equal(getLeadActions(beacon, workflowFor(beacon)).nextAction.label, workflowContent.partialReview);
+  const approved = workflowFor(beacon, { 'audit-beacon-all': { status: 'approved' } });
+  assert.deepEqual(getLeadActions(beacon, approved), {
     attention: [], nextAction: { label: workflowContent.viewReport, path: '/reports/audit-beacon-all' },
   });
 });

@@ -32,7 +32,7 @@ export function ReportHistoryTable({ reports }: { reports: readonly ReportRecord
       </thead>
       <tbody role="rowgroup">
         {reports.map(({ audit, status, emailStatus, generatedAt }) => {
-          const action = status === 'review' ? workspaceReportsContent.review : workspaceReportsContent.preview;
+          const action = status === 'draft' ? workspaceReportsContent.review : workspaceReportsContent.preview;
           return (
             <tr key={audit.id} role="row">
               <th scope="row" role="rowheader">

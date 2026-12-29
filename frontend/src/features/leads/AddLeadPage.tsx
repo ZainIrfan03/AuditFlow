@@ -5,10 +5,12 @@ import { WorkspaceLayout } from '../../components/layout/WorkspaceLayout';
 import { SelectField } from '../../components/ui/SelectField';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
-import { auditScopeOptions, auditStatusLabels, leadFormContent, manualLeadContent, priorityLabels } from '../../constants/leads';
+import { auditScopeOptions, auditStatusLabels, crmStageLabels, crmStageTones, leadFormContent, leadFormFields, manualLeadContent } from '../../constants/leads';
+import { availableAuditModules, liveAuditContent, liveWorkspaceContent } from '../../constants/live-workspace';
+import { showApiError } from '../../lib/form-errors';
 import { leadDetailsPath, leadsRoute } from '../../constants/routes';
 import { workflowContent } from '../../constants/workspace-workflow';
-import { useWorkspacePreview } from '../../contexts/WorkspacePreviewContext';
+import { useWorkspace } from '../../contexts/workspace-context';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { getAuditReadiness } from '../../lib/audit-readiness';
 import type { Lead } from '../../types/lead';
@@ -21,14 +23,14 @@ import './styles/add-lead.css';
 
 export function AddLeadPage() {
   const [searchParams] = useSearchParams();
-  const draftId = searchParams.get('draft');
-  return <ManualLeadRoute key={draftId ?? 'new'} draftId={draftId} />;
+  const leadId = searchParams.get('edit');
+  return <ManualLeadRoute key={leadId ?? 'new'} leadId={leadId} />;
 }
 
-function ManualLeadRoute({ draftId }: { draftId: string | null }) {
-  const { leads } = useWorkspacePreview();
-  const [draft] = useState(() => leads.find(({ id, auditStatus }) => id === draftId && auditStatus === 'not-started'));
-  if (draftId && !draft) {
+function ManualLeadRoute({ leadId }: { leadId: string | null }) {
+  const { leads } = useWorkspace();
+  const [savedLead] = useState(() => leads.find(({ id }) => id === leadId));
+  if (leadId && !savedLead) {
     return (
       <WorkspaceLayout pageTitle={workflowContent.editTitle} searchQuery="" onSearchChange={() => {}} hideSearch>
         <div className="manual-lead-page">
@@ -38,23 +40,30 @@ function ManualLeadRoute({ draftId }: { draftId: string | null }) {
       </WorkspaceLayout>
     );
   }
-  return <ManualLeadForm draft={draft} />;
+  return <ManualLeadForm savedLead={savedLead} />;
 }
 
-function ManualLeadForm({ draft }: { draft?: Lead }) {
-  const { addDemoLead } = useWorkspacePreview();
+function ManualLeadForm({ savedLead }: { savedLead?: Lead }) {
+  const { isLive, saveLead, leads } = useWorkspace();
   const [saved, setSaved] = useState<{ id: string; name: string; queued: boolean }>();
-  const { register, reset, watch, handleSubmit, submitLead, formState: { errors, isDirty, isSubmitting } } = useAddLeadForm((values) => saveLead(values), draft);
+  const { register, reset, setError, watch, handleSubmit, submitLead, formState: { errors, isDirty, isSubmitting } } = useAddLeadForm((values) => submitValues(values), savedLead);
   const blocker = useUnsavedChanges(isDirty && !saved);
   const [website, location, mapsUrl, auditScope] = watch(['website', 'location', 'mapsUrl', 'auditScope']);
-  const readiness = getAuditReadiness({ website, location, mapsUrl, auditScope });
+  const readiness = getAuditReadiness({ website, location, mapsUrl, auditScope }, isLive ? availableAuditModules : undefined);
   const hasReadyModule = readiness.some(({ missing }) => !missing);
-  const pageTitle = draft ? workflowContent.editTitle : leadFormContent.title;
+  const currentLead = leads.find(({ id }) => id === savedLead?.id);
+  const isAuditInProgress = currentLead?.auditStatus === 'queued' || currentLead?.auditStatus === 'running';
+  const stage = currentLead?.crmStage ?? 'new-lead';
+  const pageTitle = savedLead ? workflowContent.editTitle : leadFormContent.title;
 
-  function saveLead(values: AddLeadValues, shouldQueue = false) {
-    const id = addDemoLead(values, shouldQueue, draft?.id);
-    reset();
-    setSaved({ id, name: values.businessName, queued: shouldQueue });
+  async function submitValues(values: AddLeadValues, shouldQueue = false) {
+    try {
+      const id = await saveLead(values, shouldQueue, savedLead?.id);
+      reset();
+      setSaved({ id, name: values.businessName, queued: shouldQueue });
+    } catch (error) {
+      showApiError(error, setError, leadFormFields.map(({ name }) => name));
+    }
   }
 
   return (
@@ -66,9 +75,9 @@ function ManualLeadForm({ draft }: { draft?: Lead }) {
         {saved ? (
           <section className="manual-lead-panel manual-lead-success" aria-labelledby="manual-lead-saved">
             <span className="manual-lead-icon"><CheckCircle2 size={20} aria-hidden="true" /></span>
-            <div role="status"><h2 id="manual-lead-saved">{draft ? manualLeadContent.updatedTitle : manualLeadContent.savedTitle}</h2><p>{saved.name}</p>{saved.queued && <p>{workflowContent.queuedConfirmation}</p>}</div>
+            <div role="status"><h2 id="manual-lead-saved">{savedLead ? manualLeadContent.updatedTitle : manualLeadContent.savedTitle}</h2><p>{saved.name}</p>{saved.queued && <p>{isLive ? liveAuditContent.queuedConfirmation : workflowContent.queuedConfirmation}</p>}</div>
             <div className="manual-lead-actions">
-              {!draft && <button type="button" className="button button--secondary" onClick={() => setSaved(undefined)}>{manualLeadContent.addAnother}</button>}
+              {!savedLead && <button type="button" className="button button--secondary" onClick={() => setSaved(undefined)}>{manualLeadContent.addAnother}</button>}
               <Link className="button button--primary" to={leadDetailsPath(saved.id)}>{workflowContent.viewContact}</Link>
             </div>
           </section>
@@ -85,13 +94,14 @@ function ManualLeadForm({ draft }: { draft?: Lead }) {
                 <SelectField label={leadFormContent.scopeLabel} options={auditScopeOptions} {...register('auditScope')} error={errors.auditScope?.message} />
                 {(auditScope === 'all' || auditScope === 'local') && <p className="manual-lead-scope-hint">{manualLeadContent.localSeoHint}</p>}
               </ManualLeadSection>
-              {Object.keys(errors).length > 0 && <p role="alert" className="input-field-error">{leadFormContent.errorSummary}</p>}
+              {Object.keys(errors).length > 0 && <p role="alert" className="input-field-error">{errors.root?.message ?? leadFormContent.errorSummary}</p>}
               <div className="manual-lead-actions">
                 <Link className="button button--secondary" to="/leads">{leadFormContent.cancelLabel}</Link>
                 <button className="button button--secondary" type="submit" disabled={isSubmitting}>{leadFormContent.saveLabel}</button>
-                <button type="button" className="button button--primary" disabled={isSubmitting || !hasReadyModule}
-                  onClick={handleSubmit((values) => saveLead(values, true))}>{workflowContent.queue}</button>
+                <button type="button" className="button button--primary" disabled={isSubmitting || !hasReadyModule || isAuditInProgress}
+                  onClick={handleSubmit((values) => submitValues(values, true))}>{isLive ? liveAuditContent.saveAndRun : workflowContent.queue}</button>
               </div>
+              {isAuditInProgress && <p className="manual-lead-scope-hint">{workflowContent.auditActive}</p>}
             </form>
 
             <aside className="manual-lead-aside">
@@ -100,12 +110,11 @@ function ManualLeadForm({ draft }: { draft?: Lead }) {
               </ManualLeadSection>
               <ManualLeadSection title={manualLeadContent.saveSummary} description={manualLeadContent.saveSummaryDescription} icon={ClipboardCheck}>
                 <dl className="manual-lead-summary">
-                  <div><dt>{leadFormContent.stageLabel}</dt><dd><StatusBadge tone="success">{leadFormContent.newStage}</StatusBadge></dd></div>
-                  <div><dt>{leadFormContent.statusLabel}</dt><dd>{auditStatusLabels['not-started']}</dd></div>
-                  <div><dt>{leadFormContent.priorityLabel}</dt><dd>{priorityLabels['not-scored']}</dd></div>
+                  <div><dt>{leadFormContent.stageLabel}</dt><dd><StatusBadge tone={crmStageTones[stage]}>{crmStageLabels[stage]}</StatusBadge></dd></div>
+                  <div><dt>{leadFormContent.statusLabel}</dt><dd>{auditStatusLabels[currentLead?.auditStatus ?? 'not-started']}</dd></div>
                 </dl>
               </ManualLeadSection>
-              <p className="manual-lead-note" id="manual-lead-demo-note"><Info size={17} aria-hidden="true" />{leadFormContent.previewNote}</p>
+              <p className="manual-lead-note" id="manual-lead-demo-note"><Info size={17} aria-hidden="true" />{isLive ? liveWorkspaceContent.leadPreviewNote : leadFormContent.previewNote}</p>
             </aside>
           </div>
         )}

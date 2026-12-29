@@ -45,11 +45,11 @@ export const appointmentFilters = [
   { value: 'all', label: 'All' },
 ] as const;
 
-export const appointmentStatusLabels = { scheduled: 'Scheduled', completed: 'Completed', canceled: 'Canceled' } satisfies Record<Appointment['status'], string>;
-export const appointmentStatusTones = { scheduled: 'info', completed: 'success', canceled: 'neutral' } as const;
+export const appointmentStatusLabels = { scheduled: 'Scheduled', canceled: 'Canceled' } satisfies Record<Appointment['status'], string>;
+export const appointmentStatusTones = { scheduled: 'info', canceled: 'neutral' } as const;
 
 export const appointmentSummaryCards = [
   { id: 'upcoming', label: 'Upcoming', icon: CalendarDays },
-  { id: 'completed', label: 'Completed', icon: CalendarCheck },
+  { id: 'past', label: 'Past', icon: CalendarCheck },
   { id: 'canceled', label: 'Canceled', icon: CircleMinus },
 ] as const;

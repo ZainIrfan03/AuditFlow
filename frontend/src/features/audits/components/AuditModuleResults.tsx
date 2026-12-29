@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { AuditCheckList } from '../../../components/audit/AuditCheckList';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import {
   auditsContent, auditModuleLabels, auditRunStatusLabels, auditRunStatusTones, auditSeverityLabels, auditSeverityTones,
@@ -38,20 +39,25 @@ function ModulePanel({ result }: { result: AuditModuleResult }) {
         <dl className="audit-module-metrics">
           <div>
             <dt>{auditsContent.scoreLabel}</dt>
-            <dd>{result.score ?? auditsContent.scoreUnavailable}{result.score != null && <small> / 100</small>}</dd>
+            <dd>{result.score ?? auditsContent.notAvailable}{result.score != null && <small> / 100</small>}</dd>
           </div>
           <div>
             <dt>{auditsContent.checksLabel}</dt>
-            <dd>{result.total > 0 ? <>{result.checked} <small>/ {result.total}</small></> : auditsContent.scoreUnavailable}</dd>
+            <dd>{result.total > 0 ? <>{result.checked} <small>/ {result.total}</small></> : auditsContent.notAvailable}</dd>
+          </div>
+          <div>
+            <dt>{auditsContent.coverageLabel}</dt>
+            <dd>{result.coverage ?? auditsContent.notAvailable}{result.coverage != null && <small>%</small>}</dd>
           </div>
         </dl>
         {result.note && <p>{result.note}</p>}
       </div>
+      {result.checks.length > 0 && <AuditCheckList checks={result.checks} />}
       <div className="audit-findings">
         <h3>{auditsContent.findingsTitle}</h3>
         {result.findings.length > 0
           ? result.findings.map((finding) => <Finding key={finding.title} finding={finding} />)
-          : <p>{result.checked > 0 && result.status === 'completed' ? auditsContent.noFindings : auditsContent.awaitingFindings}</p>}
+          : <p>{result.checked > 0 && result.status !== 'running' ? auditsContent.noFindings : auditsContent.awaitingFindings}</p>}
       </div>
     </>
   );

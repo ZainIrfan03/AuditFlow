@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, FileText, UserRound } from 'lucide-react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { appointmentContent, appointmentStatusLabels, appointmentStatusTones } from '../../constants/appointments';
+import { crmStageLabels } from '../../constants/leads';
 import { appointmentsRoute, leadDetailsPath, reportDetailsPath } from '../../constants/routes';
 import { workflowContent } from '../../constants/workspace-workflow';
 import type { AppointmentRecord } from '../../types/appointment';
@@ -76,7 +77,7 @@ function AppointmentOverview({ appointment, timeZone }: { appointment: Appointme
         <dl className="appointment-detail-fields">
           <div><dt>{appointmentContent.contact}</dt><dd>{lead.contactName || appointmentContent.unknownDetails}{lead.email && <small>{lead.email}</small>}</dd></div>
           <div><dt>{appointmentContent.website}</dt><dd>{lead.website || appointmentContent.unknownDetails}</dd></div>
-          <div><dt>{appointmentContent.crmStage}</dt><dd>{lead.crmStage}</dd></div>
+          <div><dt>{appointmentContent.crmStage}</dt><dd>{crmStageLabels[lead.crmStage]}</dd></div>
         </dl>
         <div className="appointment-detail-actions" role="group" aria-label={appointmentContent.linkedRecords}>
           <Link className="button button--primary" to={leadDetailsPath(lead.id)}><UserRound size={16} aria-hidden="true" />{appointmentContent.viewLead}</Link>

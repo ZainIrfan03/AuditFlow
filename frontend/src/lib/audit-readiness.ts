@@ -9,13 +9,14 @@ interface AuditReadinessInput {
 }
 
 export const auditModuleTypes = ['technical', 'local', 'optimization'] as const;
+const allowedPorts = ['', '80', '443'];
 
 export function isHttpUrl(value: string) {
   try {
     const trimmedValue = value.trim();
     if (!/^https?:\/\//i.test(trimmedValue)) return false;
     const url = new URL(trimmedValue);
-    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password;
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password && allowedPorts.includes(url.port);
   } catch {
     return false;
   }
@@ -30,13 +31,15 @@ export function isGoogleMapsUrl(value: string) {
   return isGoogleDomain && (pathname === '/maps' || pathname.startsWith('/maps/'));
 }
 
-export function getAuditReadiness({ website, location, mapsUrl, auditScope }: AuditReadinessInput) {
+export function getAuditReadiness(
+  { website, location, mapsUrl, auditScope }: AuditReadinessInput, availableModules: readonly AuditModuleType[] = auditModuleTypes,
+) {
   const modules: readonly AuditModuleType[] = auditScope === 'all' ? auditModuleTypes : [auditScope];
   const hasWebsite = isHttpUrl(website);
   const hasLocation = Boolean(location.trim()) || isGoogleMapsUrl(mapsUrl);
 
   return modules.map((type) => ({
     type,
-    missing: !hasWebsite ? 'website' as const : type === 'local' && !hasLocation ? 'location' as const : null,
+    missing: !availableModules.includes(type) ? 'unavailable' as const : !hasWebsite ? 'website' as const : type === 'local' && !hasLocation ? 'location' as const : null,
   }));
 }

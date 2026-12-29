@@ -2,15 +2,15 @@ import { ArrowRight, CircleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { demoAppointments } from '../../../constants/appointment-fixtures';
 import { workflowContent } from '../../../constants/workspace-workflow';
-import { useWorkspacePreview } from '../../../contexts/WorkspacePreviewContext';
+import { useWorkspace } from '../../../contexts/workspace-context';
 import { getLeadWorkflow } from '../../../lib/lead-workflow';
 import { getLeadActions } from '../../../lib/workspace-actions';
 
 export function NeedsAttention() {
-  const { leads, auditRuns, queuedDemoReportIds } = useWorkspacePreview();
+  const { leads, auditRuns, reportChanges } = useWorkspace();
   const items = leads.flatMap((lead) => {
-    const workflow = getLeadWorkflow(lead, auditRuns, demoAppointments, queuedDemoReportIds);
-    return getLeadActions(lead, workflow, queuedDemoReportIds).attention.map((action) => ({ ...action, lead }));
+    const workflow = getLeadWorkflow(lead, auditRuns, demoAppointments, reportChanges);
+    return getLeadActions(lead, workflow).attention.map((action) => ({ ...action, lead }));
   });
 
   return (

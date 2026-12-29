@@ -17,3 +17,21 @@
 .lead-detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin: 18px 0 0; }
 .lead-detail-list dt { margin-bottom: 4px; color: var(--muted); font-size: 12px; }
 .lead-detail-list dd { margin: 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.lead-drawer-badges small { color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.lead-follow-up { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; color: var(--warning-ink); font-size: 13px; font-weight: 700; }
+.lead-priority-factors > div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--surface-line); font-size: 13px; }
+.lead-priority-factors dt small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.lead-priority-factors dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--surface-line); }
+.lead-actions > .button { flex: 1 1 auto; min-height: 42px; padding: 9px 12px; border: 1px solid var(--surface-line); font-size: 13px; }
+.lead-actions > .lead-delete { color: var(--danger-ink); }
+.lead-actions .text-field { margin-bottom: 18px; }
+.lead-actions > .button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+.lead-actions > p, .run-audit-form > p { color: var(--text-muted); font-size: 12px; line-height: 1.65; }
+.lead-timeline { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--surface-line); }
+.lead-timeline h3 { margin-bottom: 12px; font-size: 14px; font-weight: 800; }
+.lead-timeline > button { min-height: 32px; color: var(--green-ink); font-size: 13px; font-weight: 750; }
+.lead-timeline > button:hover { text-decoration: underline; }
+.run-audit-form { display: grid; gap: 12px; }
+.run-audit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.run-audit-actions .button { min-height: 42px; padding: 9px 13px; border: 1px solid var(--surface-line); font-size: 13px; }

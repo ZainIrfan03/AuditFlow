@@ -1,3 +1,5 @@
+import type { CrmStage } from '../types/lead';
+
 export const auditScopeOptions = [
   { value: 'all', label: 'All three audits' },
   { value: 'technical', label: 'Technical SEO' },
@@ -5,25 +7,31 @@ export const auditScopeOptions = [
   { value: 'optimization', label: 'Website Optimization' },
 ] as const;
 
-export const auditStatusLabels = { 'not-started': 'Not started', queued: 'Queued', processing: 'Processing', completed: 'Completed', partial: 'Partial', failed: 'Failed' };
-export const priorityLabels = { high: 'High', medium: 'Medium', low: 'Low', 'not-scored': 'Not scored' };
-export const auditStatusTones = { 'not-started': 'neutral', queued: 'info', processing: 'info', completed: 'success', partial: 'warning', failed: 'danger' } as const;
-export const priorityTones = { high: 'warning', medium: 'info', low: 'neutral', 'not-scored': 'neutral' } as const;
+export const auditStatusLabels = { 'not-started': 'Not started', queued: 'Queued', running: 'Running', completed: 'Completed', partial: 'Partial', failed: 'Failed' };
+export const auditStatusTones = { 'not-started': 'neutral', queued: 'info', running: 'info', completed: 'success', partial: 'warning', failed: 'danger' } as const;
+
+export const crmStageLabels = {
+  'new-lead': 'New Lead', 'audit-completed': 'Audit Completed', 'report-sent': 'Report Sent', 'meeting-scheduled': 'Meeting Scheduled', closed: 'Closed',
+} satisfies Record<CrmStage, string>;
+export const crmStageTones = { 'new-lead': 'neutral', 'audit-completed': 'info', 'report-sent': 'info', 'meeting-scheduled': 'success', closed: 'neutral' } as const;
+export const crmStages = Object.keys(crmStageLabels) as CrmStage[];
+
 export const leadFormContent = {
   title: 'Add New Lead',
-  description: 'Save a lead now and fill in the remaining details later.',
+  description: 'Name, business, email, and website are required. Phone and location improve the audit.',
   scopeLabel: 'Audit scope',
-  saveLabel: 'Save draft',
+  saveLabel: 'Save lead',
   cancelLabel: 'Cancel',
   previewNote: 'Demo leads and queued audit runs appear in open CRM tabs and reset on refresh. Scanning and email delivery require a connected backend.',
   errorSummary: 'Please check the highlighted fields.',
   requiredError: 'Enter a business name.',
+  contactError: 'Enter the contact’s name.',
+  websiteError: 'Enter the business website.',
   emailError: 'Enter a valid email address.',
-  urlError: 'Use a full http:// or https:// website URL.',
+  urlError: 'Use a full http:// or https:// website URL on the standard port.',
   mapsUrlError: 'Use a Google Maps or Google Business Profile link.',
   lengthError: 'Please shorten this value.',
   source: 'Manual entry · demo',
-  newStage: 'New lead',
   businessLabel: 'Business',
   contactLabel: 'Contact',
   websiteLabel: 'Website',
@@ -32,7 +40,7 @@ export const leadFormContent = {
   locationLabel: 'Location',
   stageLabel: 'CRM stage',
   statusLabel: 'Audit status',
-  priorityLabel: 'Lead priority',
+  priorityLabel: 'Priority score',
   sourceLabel: 'Source',
   noValue: 'Not provided',
   detailsTitle: 'Lead details',
@@ -40,9 +48,9 @@ export const leadFormContent = {
 
 export const leadFormFields = [
   { name: 'businessName', label: 'Business name', placeholder: 'Acme Studio', autoComplete: 'organization', required: true, maxLength: 150, fullWidth: true },
-  { name: 'website', label: 'Website URL', placeholder: 'https://example.com', type: 'url', maxLength: 2048, fullWidth: true },
-  { name: 'contactName', label: 'Contact name', placeholder: 'Alex Morgan', autoComplete: 'name', maxLength: 100 },
-  { name: 'email', label: 'Email address', placeholder: 'alex@example.com', type: 'email', autoComplete: 'email', maxLength: 254 },
+  { name: 'website', label: 'Website URL', placeholder: 'https://example.com', type: 'url', required: true, maxLength: 2048, fullWidth: true },
+  { name: 'contactName', label: 'Contact name', placeholder: 'Alex Morgan', autoComplete: 'name', required: true, maxLength: 100 },
+  { name: 'email', label: 'Email address', placeholder: 'alex@example.com', type: 'email', autoComplete: 'email', required: true, maxLength: 254 },
   { name: 'phone', label: 'Phone (optional)', placeholder: '+92 300 0000000', type: 'tel', autoComplete: 'tel', maxLength: 40 },
   { name: 'location', label: 'Location (optional)', placeholder: 'City, country', maxLength: 200 },
   { name: 'mapsUrl', label: 'Google Maps / Business Profile URL (optional)', placeholder: 'https://maps.google.com/...', type: 'url', maxLength: 2048, fullWidth: true },
@@ -54,9 +62,9 @@ export const manualLeadContent = {
   route: '/leads/new',
   back: 'Back to leads',
   businessTitle: 'Business details',
-  businessDescription: 'Enter the business name and add its website and location if available.',
+  businessDescription: 'Enter the business name and website. Add the location if you have it.',
   contactTitle: 'Contact details',
-  contactDescription: 'Add the contact information you have. You can fill in the rest later.',
+  contactDescription: 'Reports go to this email address.',
   auditTitle: 'Audit preferences',
   auditDescription: 'Choose which audits this lead should receive when an audit is started.',
   saveSummary: 'When you save',
@@ -72,4 +80,4 @@ export const manualLeadContent = {
   contactFields: ['contactName', 'email', 'phone'],
 } as const;
 
-export const demoLeadChannelName = 'auditflow.preview.manual-leads.v1';
+export const demoLeadChannelName = 'auditflow.preview.manual-leads.v2';

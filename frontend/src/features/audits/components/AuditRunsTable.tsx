@@ -2,16 +2,18 @@ import { ArrowRight, SearchX, Globe2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { auditsContent, auditDateFormatter, auditRunScopeOptions, auditRunStatusLabels, auditRunStatusTones } from '../../../constants/audits';
+import { liveAuditContent } from '../../../constants/live-workspace';
 import { auditResultPath } from '../../../constants/routes';
+import { getAuditTotals } from '../../../lib/audit-scoring';
 import type { AuditRecord } from '../../../types/audit';
 
-export function AuditRunsTable({ audits, historySearch }: { audits: readonly AuditRecord[]; historySearch: string }) {
+export function AuditRunsTable({ hasAudits, audits, historySearch }: { hasAudits: boolean; audits: readonly AuditRecord[]; historySearch: string }) {
   if (!audits.length) {
     return (
       <div className="audit-empty">
         <span className="audit-icon"><SearchX size={23} aria-hidden="true" /></span>
-        <h3>{auditsContent.emptyTitle}</h3>
-        <p>{auditsContent.emptyDescription}</p>
+        <h3>{hasAudits ? auditsContent.emptyTitle : liveAuditContent.emptyTitle}</h3>
+        <p>{hasAudits ? auditsContent.emptyDescription : liveAuditContent.emptyDescription}</p>
       </div>
     );
   }
@@ -24,6 +26,7 @@ export function AuditRunsTable({ audits, historySearch }: { audits: readonly Aud
           <th scope="col">{auditsContent.businessColumn}</th>
           <th scope="col">{auditsContent.scopeFilter}</th>
           <th scope="col">{auditsContent.statusFilter}</th>
+          <th scope="col">{auditsContent.overallScore}</th>
           <th scope="col">{auditsContent.requestedColumn}</th>
           <th scope="col"><span className="sr-only">{auditsContent.actionsColumn}</span></th>
         </tr>
@@ -31,7 +34,7 @@ export function AuditRunsTable({ audits, historySearch }: { audits: readonly Aud
       <tbody role="rowgroup">
         {audits.map((audit) => {
           const scopeLabel = auditRunScopeOptions.find(({ value }) => value === audit.scope)?.label;
-          const actionLabel = audit.status === 'queued' || audit.status === 'processing'
+          const actionLabel = audit.status === 'queued' || audit.status === 'running'
             ? auditsContent.viewRun
             : auditsContent.viewResults;
           const dateLabel = auditDateFormatter.format(new Date(audit.requestedAt));
@@ -51,6 +54,10 @@ export function AuditRunsTable({ audits, historySearch }: { audits: readonly Aud
               <td role="cell">
                 <span className="audit-mobile-label" aria-hidden="true">{auditsContent.statusFilter}</span>
                 <StatusBadge tone={auditRunStatusTones[audit.status]}>{auditRunStatusLabels[audit.status]}</StatusBadge>
+              </td>
+              <td role="cell">
+                <span className="audit-mobile-label" aria-hidden="true">{auditsContent.overallScore}</span>
+                {getAuditTotals(audit.modules).score ?? auditsContent.notAvailable}
               </td>
               <td role="cell">
                 <span className="audit-mobile-label" aria-hidden="true">{auditsContent.requestedColumn}</span>

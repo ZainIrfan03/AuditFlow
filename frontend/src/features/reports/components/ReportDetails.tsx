@@ -7,12 +7,13 @@ import { workflowContent } from '../../../constants/workspace-workflow';
 import { reportStatusLabels, reportStatusTones, workspaceReportsContent } from '../../../constants/workspace-reports';
 import type { useReportPreview } from '../hooks/useReportPreview';
 import { ClientReportPreview } from './ClientReportPreview';
+import { ReportApprovalCard } from './ReportApprovalCard';
 import { ReportDeliveryCard } from './ReportDeliveryCard';
 
 export function ReportDetails() {
   const { auditId } = useParams();
   const { state } = useLocation();
-  const { reports, queueDemoReportEmail, queuedDemoReportIds } = useOutletContext<ReturnType<typeof useReportPreview>>();
+  const { reports, ...reportActions } = useOutletContext<ReturnType<typeof useReportPreview>>();
   const report = reports.find(({ audit }) => audit.id === auditId);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -48,11 +49,15 @@ export function ReportDetails() {
                 <time dateTime={report.snapshot.recordedAt}>{new Date(report.snapshot.recordedAt).toLocaleString()}</time>
                 <Link className="report-text-link" to={sampleReportPath(report.audit.id)}>{workflowContent.clientView}<ArrowRight size={15} aria-hidden="true" /></Link>
               </div>
-              <ReportDeliveryCard
+              <ReportApprovalCard
+                key={report.audit.id}
                 report={report}
-                isQueued={queuedDemoReportIds.includes(report.audit.id)}
-                onQueue={() => queueDemoReportEmail(report.isFrozen ? report.snapshot : { ...report.snapshot, recordedAt: new Date().toISOString() })}
+                onSaveSummary={(summary) => reportActions.saveReportSummary(report.audit.id, summary)}
+                onRegenerate={() => reportActions.regenerateReportSummary(report.audit.id)}
+                onApprove={() => reportActions.approveDemoReport({ ...report.snapshot, recordedAt: new Date().toISOString() })}
+                onRevoke={() => reportActions.revokeDemoReport(report.audit.id)}
               />
+              <ReportDeliveryCard report={report} onQueue={() => reportActions.queueDemoReportEmail(report.audit.id)} />
             </div>
           </div>
           <Link className="report-text-link report-source" to={auditResultPath(report.audit.id)} state={state}>

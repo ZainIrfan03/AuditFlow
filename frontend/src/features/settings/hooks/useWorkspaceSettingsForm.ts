@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useWorkspacePreview } from '../../../contexts/WorkspacePreviewContext';
+import { useWorkspace } from '../../../contexts/workspace-context';
 import { useLogoUpload } from '../../../hooks/useLogoUpload';
+import { showApiError } from '../../../lib/form-errors';
 import { workspaceSettingsSchema } from '../schemas/workspace-settings';
 import type { WorkspaceSettingsValues } from '../schemas/workspace-settings';
 
 export function useWorkspaceSettingsForm() {
-  const workspace = useWorkspacePreview();
+  const workspace = useWorkspace();
   const { agencyName, brandColor, logoDataUrl } = workspace.leadFormConfiguration;
   const [hasSaved, setHasSaved] = useState(false);
   const form = useForm<WorkspaceSettingsValues>({
@@ -20,17 +21,16 @@ export function useWorkspaceSettingsForm() {
     form.setValue('logoDataUrl', dataUrl, { shouldDirty: true, shouldValidate: true });
   });
 
-  function saveSettings(values: WorkspaceSettingsValues) {
+  async function saveSettings(values: WorkspaceSettingsValues) {
     const { agencyName: savedAgencyName, brandColor: savedBrandColor, logoDataUrl: savedLogo, ...profile } = values;
-    workspace.saveLeadFormConfiguration({
-      ...workspace.leadFormConfiguration,
-      agencyName: savedAgencyName,
-      brandColor: savedBrandColor,
-      logoDataUrl: savedLogo,
-    });
-    workspace.saveWorkspaceSettings(profile);
-    form.reset(values);
-    setHasSaved(true);
+    try {
+      await workspace.saveWorkspaceSettings(profile, { agencyName: savedAgencyName, brandColor: savedBrandColor, logoDataUrl: savedLogo });
+      form.reset(values);
+      setHasSaved(true);
+    } catch (error) {
+      setHasSaved(false);
+      showApiError(error, form.setError, Object.keys(values) as (keyof WorkspaceSettingsValues)[]);
+    }
   }
 
   function discardSettings() {

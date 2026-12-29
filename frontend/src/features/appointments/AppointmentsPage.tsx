@@ -6,14 +6,14 @@ import { InputField } from '../../components/ui/InputField';
 import { demoAppointments } from '../../constants/appointment-fixtures';
 import { appointmentContent, appointmentFilters, appointmentSummaryCards } from '../../constants/appointments';
 import { calendlySettingsPath } from '../../constants/routes';
-import { useWorkspacePreview } from '../../contexts/WorkspacePreviewContext';
+import { useWorkspace } from '../../contexts/workspace-context';
 import type { AppointmentRecord } from '../../types/appointment';
 import { AppointmentTable } from './components/AppointmentTable';
 import { appointmentHasEnded, timeZoneLabel } from './lib/appointment-dates';
 import './styles/appointments.css';
 
 export function AppointmentsPage() {
-  const { leads, workspaceSettings: { timeZone, bookingUrl } } = useWorkspacePreview();
+  const { leads, workspaceSettings: { timeZone, bookingUrl } } = useWorkspace();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<(typeof appointmentFilters)[number]['value']>('upcoming');
   const leadsById = new Map(leads.map((lead) => [lead.id, lead]));
@@ -32,7 +32,7 @@ export function AppointmentsPage() {
   );
   const stats = {
     upcoming: upcomingAppointments.length,
-    completed: appointments.filter(({ status }) => status === 'completed').length,
+    past: pastAppointments.length,
     canceled: appointments.filter(({ status }) => status === 'canceled').length,
   };
 

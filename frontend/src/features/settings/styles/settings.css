@@ -89,6 +89,11 @@
 .settings-external { display: inline-flex; gap: 6px; align-items: center; min-height: 34px; font-size: 13px; font-weight: 800; color: var(--settings-ink); }
 .settings-external:hover { text-decoration: underline; }
 .settings-note { display: flex; gap: 8px; align-items: flex-start; color: var(--settings-muted); font-size: 12px; line-height: 1.55; }
+.settings-password { display: grid; justify-items: start; gap: 18px; max-width: 460px; }
+.settings-password .input-field, .settings-password > div { width: 100%; }
+.settings-password .button { min-height: 42px; padding: 9px 15px; font-size: 13px; }
+.settings-password-result { color: var(--settings-ink); font-size: 13px; font-weight: 700; line-height: 1.6; }
+.settings-password-result:empty { display: none; }
 .settings-account-note { margin-top: 17px; }
 .settings-save {
   display: flex;

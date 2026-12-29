@@ -2,35 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addLeadSchema } from '../src/features/leads/schemas/add-lead.ts';
 import { getDashboardSummary, filterLeads } from '../src/features/dashboard/lib/dashboard-summary.ts';
+import { demoAppointments } from '../src/constants/appointment-fixtures.ts';
+import { demoAuditRuns } from '../src/constants/audit-fixtures.ts';
 import { initialLeadValues } from '../src/constants/leads.ts';
 import { initialDashboardLeads } from '../src/constants/dashboard.ts';
 
-test('an incomplete lead can be saved without scan inputs', () => {
-  const result = addLeadSchema.parse({ ...initialLeadValues, businessName: ' Example Agency ' });
+const completeLead = { ...initialLeadValues, businessName: 'Example', contactName: 'Alex Morgan', email: 'alex@example.com', website: 'https://example.com' };
+
+test('a lead needs a business, contact, email, and website; phone and location are optional', () => {
+  const result = addLeadSchema.parse({ ...completeLead, businessName: ' Example Agency ' });
   assert.equal(result.businessName, 'Example Agency');
-  assert.equal(result.website, '');
-  assert.equal(result.email, '');
+  assert.equal(result.phone, '');
+  for (const field of ['businessName', 'contactName', 'email', 'website']) {
+    assert.equal(addLeadSchema.safeParse({ ...completeLead, [field]: ' ' }).success, false, field);
+  }
 });
 
-test('rejects empty business names and malformed optional contact details', () => {
-  for (const changedFields of [{ businessName: '  ' }, { email: 'invalid' }, { website: 'example.com' }, { website: 'javascript:alert(1)' }, { website: 'https://user:secret@example.com' }, { mapsUrl: 'file:///private' }]) {
-    assert.equal(addLeadSchema.safeParse({ ...initialLeadValues, businessName: 'Example', ...changedFields }).success, false);
+test('rejects malformed contact details and non-standard website ports', () => {
+  for (const changedFields of [{ email: 'invalid' }, { website: 'https://example.com:8443' }, { website: 'example.com' }, { website: 'javascript:alert(1)' }, { website: 'https://user:secret@example.com' }, { mapsUrl: 'file:///private' }]) {
+    assert.equal(addLeadSchema.safeParse({ ...completeLead, ...changedFields }).success, false);
   }
 });
 
 test('accepts HTTP(S) inputs, trims fields, and validates audit scope', () => {
-  const result = addLeadSchema.parse({ ...initialLeadValues, businessName: 'Example', email: ' alex@example.com ', website: ' https://example.com ', auditScope: 'local' });
+  const result = addLeadSchema.parse({ ...completeLead, email: ' alex@example.com ', website: ' https://example.com ', auditScope: 'local' });
   assert.equal(result.email, 'alex@example.com');
   assert.equal(result.website, 'https://example.com');
   assert.equal(result.auditScope, 'local');
-  assert.equal(addLeadSchema.safeParse({ ...initialLeadValues, businessName: 'Example', auditScope: 'social' }).success, false);
+  assert.equal(addLeadSchema.safeParse({ ...completeLead, auditScope: 'social' }).success, false);
 });
 
 test('dashboard statistics reflect records rather than hardcoded totals', () => {
-  assert.deepEqual(getDashboardSummary(initialDashboardLeads), { leads: 7, audits: 4, reports: 4, bookings: 2 });
-  assert.deepEqual(getDashboardSummary([]), { leads: 0, audits: 0, reports: 0, bookings: 0 });
-  const newLead = { ...initialDashboardLeads[0], auditStatus: 'not-started', reportReady: false, consultationBooked: false };
-  assert.deepEqual(getDashboardSummary([...initialDashboardLeads, newLead]), { leads: 8, audits: 4, reports: 4, bookings: 2 });
+  const records = { leads: initialDashboardLeads, auditRuns: demoAuditRuns, appointments: demoAppointments, reportChanges: {}, now: Date.now() };
+  assert.deepEqual(getDashboardSummary(records), { leads: 7, auditsInProgress: 1, awaitingApproval: 1, upcomingConsultations: 2 });
+  assert.equal(getDashboardSummary({ ...records, reportChanges: { 'audit-beacon-all': { status: 'approved' } } }).awaitingApproval, 0);
+  assert.deepEqual(getDashboardSummary({ ...records, leads: [] }), { leads: 0, auditsInProgress: 0, awaitingApproval: 0, upcomingConsultations: 0 });
 });
 
 test('lead search supports case-insensitive names, websites, contacts, and email', () => {

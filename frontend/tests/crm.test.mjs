@@ -2,29 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filterCrmLeads } from '../src/features/leads/lib/filter-crm-leads.ts';
 import { initialDashboardLeads } from '../src/constants/dashboard.ts';
+import { demoAppointments } from '../src/constants/appointment-fixtures.ts';
+import { demoAuditRuns } from '../src/constants/audit-fixtures.ts';
+import { deriveLead } from '../src/lib/lead-workflow.ts';
 import { initialLeadFormConfiguration } from '../src/constants/lead-form.ts';
 import { leadFormConfigurationSchema } from '../src/features/lead-form/schemas/lead-form.ts';
 import { readableColor } from '../src/features/lead-form/lib/readable-color.ts';
 
-const defaultFilters = { search: '', status: 'all', priority: 'all', scope: 'all-scopes', stage: 'all' };
+const defaultFilters = { search: '', status: 'all', scope: 'all-scopes', stage: 'all' };
+const leads = initialDashboardLeads.map((lead) => deriveLead(lead, demoAuditRuns, demoAppointments, {}));
 
-test('CRM combines search, audit scope, audit status, and priority', () => {
-  const matches = filterCrmLeads(initialDashboardLeads, { ...defaultFilters, search: ' EVERGREEN ', status: 'completed', priority: 'high', scope: 'all' });
-  assert.equal(matches.length, 1);
-  assert.equal(matches[0].businessName, 'Evergreen Plumbing');
-  assert.equal(filterCrmLeads(initialDashboardLeads, { ...defaultFilters, status: 'processing', priority: 'high' }).length, 0);
+test('CRM combines search, audit scope, and audit status', () => {
+  const matches = filterCrmLeads(leads, { ...defaultFilters, search: ' EVERGREEN ', status: 'completed', scope: 'all' });
+  assert.deepEqual(matches.map(({ id }) => id), ['lead-evergreen']);
+  assert.equal(filterCrmLeads(leads, { ...defaultFilters, status: 'running', scope: 'technical' }).length, 0);
 });
 
-test('CRM stage filters remain distinct from audit status', () => {
-  for (const [stage, count] of [['new', 1], ['report', 2], ['meeting', 2], ['review', 1], ['all', 7]]) {
-    assert.equal(filterCrmLeads(initialDashboardLeads, { ...defaultFilters, stage }).length, count);
+test('CRM stage filters use the five pipeline stages, separate from audit status', () => {
+  for (const [stage, count] of [['new-lead', 2], ['audit-completed', 2], ['report-sent', 0], ['meeting-scheduled', 3], ['closed', 0], ['all', 7]]) {
+    assert.equal(filterCrmLeads(leads, { ...defaultFilters, stage }).length, count, stage);
   }
 });
 
-test('clearing filters restores all leads without changing the source array', () => {
-  const originalIds = initialDashboardLeads.map((lead) => lead.id);
-  filterCrmLeads(initialDashboardLeads, { ...defaultFilters, status: 'completed' });
-  assert.deepEqual(filterCrmLeads(initialDashboardLeads, defaultFilters).map((lead) => lead.id), originalIds);
+test('leads are listed by priority without changing the source array', () => {
+  const originalIds = leads.map((lead) => lead.id);
+  const priorities = filterCrmLeads(leads, defaultFilters).map(({ priority }) => priority);
+  assert.equal(priorities.length, leads.length);
+  assert.deepEqual(priorities, priorities.toSorted((first, second) => second - first));
+  assert.deepEqual(leads.map((lead) => lead.id), originalIds);
 });
 
 test('form setup validates content, brand color, audit scope, and optional field configuration', () => {

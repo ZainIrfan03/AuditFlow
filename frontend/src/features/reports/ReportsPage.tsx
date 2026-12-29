@@ -24,8 +24,8 @@ export function ReportsPage() {
   );
   const stats = {
     total: reports.length,
-    sent: reports.filter(({ emailStatus }) => emailStatus === 'sent').length,
-    review: reports.filter(({ status }) => status === 'review').length,
+    accepted: reports.filter(({ emailStatus }) => emailStatus === 'accepted').length,
+    draft: reports.filter(({ status }) => status === 'draft').length,
     failed: reports.filter(({ emailStatus }) => emailStatus === 'failed').length,
   };
 

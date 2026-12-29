@@ -1,19 +1,23 @@
 import { ArrowUpRight, FileText } from 'lucide-react';
+import { AuditCheckList } from '../../../components/audit/AuditCheckList';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { auditModuleLabels, auditRunStatusLabels, auditRunStatusTones } from '../../../constants/audits';
 import { workspaceReportsContent } from '../../../constants/workspace-reports';
 import { workflowContent } from '../../../constants/workspace-workflow';
+import { getCategoryNote } from '../../../lib/category-note';
+import { getAuditTotals } from '../../../lib/audit-scoring';
 import type { ReportSnapshot } from '../../../types/report';
 
 const severityOrder = { high: 0, medium: 1, low: 2 };
 
-export function ClientReportPreview({ audit, branding, agencyProfile }: Pick<ReportSnapshot, 'audit' | 'branding' | 'agencyProfile'>) {
+export function ClientReportPreview({ audit, branding, agencyProfile, summary }: Omit<ReportSnapshot, 'recordedAt'>) {
   const verifiedFindings = audit.modules
     .filter(({ status, checked }) => checked > 0 && (status === 'completed' || status === 'partial'))
     .flatMap(({ type, findings }) => findings.map((finding) => ({ ...finding, type })))
     .sort((first, second) => severityOrder[first.severity] - severityOrder[second.severity]);
+  const categoryNote = getCategoryNote(audit);
   const topActions = verifiedFindings.slice(0, 3);
-  const completedModules = audit.modules.filter(({ status }) => status === 'completed').length;
+  const { score: overallScore, coverage } = getAuditTotals(audit.modules);
 
   return (
     <article className="client-report" aria-labelledby="client-report-title" style={{ borderBlockStartColor: branding.brandColor }}>
@@ -30,11 +34,14 @@ export function ClientReportPreview({ audit, branding, agencyProfile }: Pick<Rep
       <section className="client-report-summary" aria-labelledby="client-summary-title">
         <h3 id="client-summary-title">{workspaceReportsContent.summaryTitle}</h3>
         <p>{workspaceReportsContent.preparedFor} <strong>{audit.lead.businessName}</strong></p>
-        <p>{audit.report === 'partial' ? workspaceReportsContent.partialSummary : workspaceReportsContent.summaryDescription}</p>
+        <p>{summary}</p>
+        {categoryNote && <p>{categoryNote}</p>}
         <dl>
+          <div><dt>{workspaceReportsContent.overallScore}</dt><dd>{overallScore ?? workspaceReportsContent.notAvailable}{overallScore != null && <small> / 100</small>}</dd></div>
+          <div><dt>{workspaceReportsContent.coverage}</dt><dd>{coverage ?? workspaceReportsContent.notAvailable}{coverage != null && <small>%</small>}</dd></div>
           <div><dt>{workspaceReportsContent.findingCount}</dt><dd>{verifiedFindings.length}</dd></div>
-          <div><dt>{workspaceReportsContent.modulesCompleted}</dt><dd>{completedModules} / {audit.modules.length}</dd></div>
         </dl>
+        {coverage != null && coverage < 100 && <p>{workspaceReportsContent.coverageNote}</p>}
       </section>
 
       {topActions.length > 0 && (
@@ -46,15 +53,16 @@ export function ClientReportPreview({ audit, branding, agencyProfile }: Pick<Rep
         </section>
       )}
 
-      <details className="client-report-findings">
+      <details className="client-report-findings" open>
         <summary>{workflowContent.reportFindings}</summary>
-        {audit.modules.map(({ type, status, score, note, findings }) => (
+        {audit.modules.map(({ type, status, score, coverage: moduleCoverage, note, checks, findings }) => (
         <section className="client-report-module" key={type}>
           <header>
             <h3>{auditModuleLabels[type]}</h3>
             <StatusBadge tone={auditRunStatusTones[status]}>{auditRunStatusLabels[status]}</StatusBadge>
           </header>
-          {score != null && <p className="client-report-score">{workspaceReportsContent.score} <strong>{score} / 100</strong></p>}
+          {score != null && <p className="client-report-score">{workspaceReportsContent.score} <strong>{score} / 100</strong> · {workspaceReportsContent.coverage} <strong>{moduleCoverage}%</strong></p>}
+          {checks.length > 0 && <AuditCheckList checks={checks} />}
           {note && <p>{note}</p>}
           {findings.length > 0 ? (
             <ul>{findings.map(({ title, explanation, recommendation }) => (

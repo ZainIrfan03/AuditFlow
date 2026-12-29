@@ -3,7 +3,7 @@ import type { ReportEmailStatus, ReportStatus } from '../types/report';
 
 export const workspaceReportsContent = {
   title: 'Reports',
-  description: 'Preview client reports, review partial results, and track email delivery.',
+  description: 'Review and approve each report, then track email delivery.',
   historyTitle: 'Report history',
   demoLabel: 'Demo data',
   demoNote: 'Reports and delivery states are samples. Queuing an email updates this preview until refresh.',
@@ -30,11 +30,12 @@ export const workspaceReportsContent = {
   reportTitle: 'Website audit report',
   preparedFor: 'Prepared for',
   summaryTitle: 'Executive summary',
-  summaryDescription: 'Review the audit findings and recommended next steps below.',
-  partialSummary: 'This partial report covers the checks that could be verified. Each module shows the available findings and any gaps.',
   findingCount: 'Verified findings',
-  modulesCompleted: 'Modules completed',
   score: 'Score',
+  overallScore: 'Overall score',
+  coverage: 'Coverage',
+  coverageNote: 'Coverage shows how many of the planned checks we could complete.',
+  notAvailable: 'N/A',
   recommendedFix: 'Recommended action',
   noFindings: 'No verified issues in the checked items.',
   deliveryTitle: 'Email delivery',
@@ -42,19 +43,45 @@ export const workspaceReportsContent = {
   bookConsultation: 'Book a free consultation',
   recipient: 'Recipient',
   noRecipient: 'No email address available',
+  approvalTitle: 'Approval',
+  approve: 'Approve report',
+  approvalNotes: {
+    draft: 'Check the summary and findings. Nothing can be sent until you approve this report.',
+    approved: 'Approved. The client link starts working after the email is accepted for delivery.',
+    published: 'The client link is active. Revoke it to stop access.',
+    revoked: 'The client link no longer works.',
+  },
+  editSummary: 'Edit summary',
+  summaryLabel: 'Executive summary',
+  summaryHint: 'Scores, coverage, and check results come from the audit and cannot be edited.',
+  saveSummary: 'Save summary',
+  summarySource: 'Summary text',
+  summaryTemplate: 'Written from a template',
+  summaryEdited: 'Edited by your team',
+  regenerate: 'Regenerate summary',
+  regenerated: 'Summary rebuilt from the saved audit results. AI drafting needs the backend, so this preview uses the template.',
+  regenerateTitle: 'Replace your edited summary?',
+  regenerateDescription: 'Your changes will be replaced with new text built from the saved audit results.',
+  cancel: 'Cancel',
+  revoke: 'Revoke client link',
+  revokeTitle: 'Revoke this client link?',
+  revokeDescription: 'Anyone who opens the link will see that the report is not available. A revoked report cannot be published again.',
+  send: 'Queue demo email',
   retry: 'Retry demo email',
   resend: 'Resend demo email',
-  approve: 'Approve and queue demo email',
-  queued: 'Demo email queued. This action updates the preview only.',
-  failedNote: 'The sample email provider returned a temporary error.',
-  reviewNote: 'Delivery is held until the agency approves this partial report.',
-  approvedNote: 'Partial report approved for demo delivery.',
+  queued: 'Demo email queued. No email leaves this preview, so the lead stays at its current stage.',
+  failedNote: 'The sample mail server returned a temporary error. The report is still approved.',
+  acceptedNote: 'The mail server accepted the message for delivery. This does not confirm that it reached the inbox.',
+  notSentNote: 'Approve the report before sending it.',
+  revokedView: 'This report is not available.',
+  revokedViewDescription: 'The agency has turned off this link. Contact them if you still need the report.',
+  draftView: 'Demo preview. The client link is not active yet.',
 };
 
-export const reportStatusLabels = { ready: 'Ready', review: 'Needs review', approved: 'Partial approved' } satisfies Record<ReportStatus, string>;
-export const reportStatusTones = { ready: 'success', review: 'warning', approved: 'info' } as const;
-export const reportEmailLabels = { pending: 'Pending', sent: 'Sent', failed: 'Failed', held: 'On hold' } satisfies Record<ReportEmailStatus, string>;
-export const reportEmailTones = { pending: 'info', sent: 'success', failed: 'danger', held: 'warning' } as const;
+export const reportStatusLabels = { draft: 'Draft', approved: 'Approved', published: 'Published', revoked: 'Revoked' } satisfies Record<ReportStatus, string>;
+export const reportStatusTones = { draft: 'warning', approved: 'info', published: 'success', revoked: 'neutral' } as const;
+export const reportEmailLabels = { 'not-sent': 'Not sent', queued: 'Queued', accepted: 'Accepted for delivery', failed: 'Failed' } satisfies Record<ReportEmailStatus, string>;
+export const reportEmailTones = { 'not-sent': 'neutral', queued: 'info', accepted: 'success', failed: 'danger' } as const;
 
 export const reportStatusOptions = [
   { value: '', label: workspaceReportsContent.allReportStatuses },
@@ -67,7 +94,7 @@ export const reportEmailOptions = [
 
 export const reportSummaryCards = [
   { key: 'total', label: 'Total reports', icon: FileText },
-  { key: 'sent', label: 'Emails sent', icon: MailCheck },
-  { key: 'review', label: 'Needs review', icon: ShieldCheck },
+  { key: 'accepted', label: 'Emails accepted', icon: MailCheck },
+  { key: 'draft', label: 'Awaiting approval', icon: ShieldCheck },
   { key: 'failed', label: 'Failed delivery', icon: CircleAlert },
 ] as const;

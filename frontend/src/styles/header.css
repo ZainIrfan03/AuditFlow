@@ -4,7 +4,7 @@
 .main-navigation { display: flex; align-items: center; flex: 1; min-width: 0; gap: 32px; font-size: 14px; font-weight: 650; }
 .header-links { display: flex; align-items: center; justify-content: center; flex: 1; gap: 30px; }
 .header-links a { white-space: nowrap; }
-.header-links a:hover, .header-actions .sign-in:hover { color: var(--green); }
+.header-links a:hover, .header-actions .sign-in:hover { color:var(--green-ink); }
 .header-actions { display: flex; align-items: center; flex-shrink: 0; gap: 30px; }
 .header-actions .button { min-height: 40px; padding: 10px 21px; }
 .menu-toggle { display: none; background: none; border: 0; padding: 8px; }

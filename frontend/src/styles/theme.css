@@ -5,4 +5,10 @@
   --green-soft: #E5F9EF;
   --green-border: #A3E8C5;
   --on-green: #0A0D0B;
+  /* Readable companions for text on light surfaces (WCAG AA, 4.5:1 or higher). */
+  --green-ink: #146941;
+  --text-muted: #55645B;
+  --warning-ink: #7F5514;
+  --danger-ink: #9C3F2D;
+  --surface-line: #E4EBE6;
 }

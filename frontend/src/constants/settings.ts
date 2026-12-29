@@ -47,7 +47,7 @@ export const settingsContent = {
   bookingIntegrationNote: 'Calendly hosts the booking. Account connection and automatic booking sync require backend integration.',
   timeZone: 'Appointment display time zone',
   timeZoneHint: 'Appointment times are shown in this zone. The original booking time zone is available in each record.',
-  accountNote: 'Login email and password management become available when authentication is connected.',
+  accountNote: 'Your login email is set when your account is created and cannot be changed here.',
   errors: {
     required: 'Enter a value for this field.',
     length: 'Please shorten this value.',

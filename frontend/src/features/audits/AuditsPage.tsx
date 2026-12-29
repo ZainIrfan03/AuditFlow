@@ -12,7 +12,7 @@ import './styles/audits.css';
 const emptyFilters = { q: '', status: '', scope: '' };
 
 export function AuditsPage() {
-  const { audits } = useAuditPreview();
+  const { isLive, audits } = useAuditPreview();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => ({
     q: searchParams.get('q') ?? '',
@@ -43,7 +43,7 @@ export function AuditsPage() {
       <div className="audits-page">
         <div className="audits-page-heading">
           <div><h1>{auditsContent.title}</h1><p>{auditsContent.description}</p></div>
-          <span className="audit-demo-label"><Info size={15} aria-hidden="true" />{auditsContent.demoLabel}</span>
+          {!isLive && <span className="audit-demo-label"><Info size={15} aria-hidden="true" />{auditsContent.demoLabel}</span>}
         </div>
 
         <dl className="audit-stats">
@@ -75,10 +75,10 @@ export function AuditsPage() {
             <SelectField label={auditsContent.statusFilter} options={auditStatusOptions} value={statusFilter} onChange={(event) => updateFilter('status', event.target.value)} />
             <SelectField label={auditsContent.scopeFilter} options={auditRunScopeOptions} value={scopeFilter} onChange={(event) => updateFilter('scope', event.target.value)} />
           </div>
-          <AuditRunsTable audits={visibleAudits} historySearch={filterQuery} />
+          <AuditRunsTable hasAudits={audits.length > 0} audits={visibleAudits} historySearch={filterQuery} />
           <div className="audit-history-footer" role="status">{auditsContent.resultsLabel} <strong>{visibleAudits.length}</strong></div>
         </section>
-        <p className="audit-demo-note"><Info size={15} aria-hidden="true" />{auditsContent.demoNotice}</p>
+        {!isLive && <p className="audit-demo-note"><Info size={15} aria-hidden="true" />{auditsContent.demoNotice}</p>}
       </div>
 
     </WorkspaceLayout>

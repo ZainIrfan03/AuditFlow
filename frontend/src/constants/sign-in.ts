@@ -11,20 +11,17 @@ export const signInContent = {
   submittingLabel: 'Checking your details...',
   createPrompt: 'New to AuditFlow?',
   createLabel: 'Create a workspace',
-  previewNote: 'Frontend preview. Sign-in and session preferences will be available when authentication is connected.',
-  validMessage: 'Your details passed validation. Sign-in is not connected yet. No session was created and your password has not been sent or saved.',
   errorSummary: 'Please check your email and password.',
 };
 
 export const passwordRecoveryContent = {
   eyebrow: 'ACCOUNT RECOVERY',
   title: 'Forgot your password?',
-  description: 'Enter the email address you use for AuditFlow. Once connected, we’ll help you reset your password.',
+  description: 'Enter the email address you use for AuditFlow and we’ll send you a reset link.',
   submitLabel: 'Request Reset Link',
   submittingLabel: 'Checking your email...',
   backLabel: 'Back to sign in',
-  validMessage: 'Your email passed validation. Password recovery is not connected yet, so no reset email has been sent.',
-  previewNote: 'Frontend preview. Password reset email delivery is not connected yet.',
+  sentMessage: 'If an account uses this email, a reset link is on its way. The link works for 30 minutes.',
 };
 
 export const signInValidation = {

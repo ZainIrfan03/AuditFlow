@@ -19,9 +19,9 @@ export const leadFormSetupContent = {
   fieldsTitle: 'Fields to collect', fieldsDescription: 'Business name, website, and email are always required.',
   brandingTitle: 'Workspace branding', editBranding: 'Edit logo and colors in Settings',
   distributionTitle: 'Publishing', notPublished: 'Preview only',
-  distributionDescription: 'Hosted links and website embeds become available after the publishing backend is connected.',
+  distributionDescription: 'Publishing is available in your own workspace, not in the demo.',
   previewLabel: 'Live form preview', previewBadge: 'Preview', previewDescription: 'Your changes appear here as you edit.',
-  previewSubmit: 'Request My Audit', previewNote: 'Design preview only. No lead will be submitted.',
+  previewSubmit: 'Request My Audit', previewNote: 'Preview only. No lead will be submitted.',
   required: 'Required', optional: 'Optional',
   scopePrefix: 'Requested scope',
   previewFields: {

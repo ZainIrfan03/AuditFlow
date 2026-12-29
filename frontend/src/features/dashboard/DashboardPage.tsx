@@ -7,6 +7,7 @@ import { demoJourneyRoute } from '../../constants/routes';
 import { useDashboardPreview } from './hooks/useDashboardPreview';
 import { DashboardStats } from './components/DashboardStats';
 import { NeedsAttention } from './components/NeedsAttention';
+import { PipelineSummary } from './components/PipelineSummary';
 import { RecentLeads } from './components/RecentLeads';
 import { RecentActivity } from './components/RecentActivity';
 import { LeadDetailsDrawer } from '../leads/components/LeadDetailsDrawer';
@@ -31,16 +32,17 @@ export function DashboardPage() {
           <h1>{dashboardContent.greeting}, {dashboard.firstName}</h1>
           <p>{dashboardContent.description}</p>
         </div>
-        <Link className="button button--primary dashboard-demo-action" to={demoJourneyRoute}>
+        {!dashboard.isLive && <Link className="button button--primary dashboard-demo-action" to={demoJourneyRoute}>
           <Play size={16} aria-hidden="true" />{dashboardContent.playDemoJourney}
-        </Link>
+        </Link>}
       </header>
-      <p className="dashboard-demo-notice"><Info size={15} />{dashboardContent.demoNotice}</p>
+      {!dashboard.isLive && <p className="dashboard-demo-notice"><Info size={15} />{dashboardContent.demoNotice}</p>}
       <DashboardStats summary={dashboard.summary} />
       <NeedsAttention />
+      <PipelineSummary leads={dashboard.leads} />
       <div className="dashboard-content-grid">
-        <RecentLeads leads={dashboard.filteredLeads} searchQuery={dashboard.searchQuery} onSelectLead={dashboard.setSelectedLead} />
-        <RecentActivity activity={dashboard.activity} />
+        <RecentLeads isLive={dashboard.isLive} leads={dashboard.filteredLeads} searchQuery={dashboard.searchQuery} onSelectLead={dashboard.setSelectedLead} />
+        <RecentActivity timeline={dashboard.timeline} leads={dashboard.leads} />
       </div>
       {dashboard.selectedLead && <LeadDetailsDrawer lead={dashboard.selectedLead} onClose={() => dashboard.setSelectedLead(null)} />}
     </WorkspaceLayout>

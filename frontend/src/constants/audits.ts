@@ -23,7 +23,7 @@ export const auditsContent = {
   runDetails: 'Run details',
   resultsTitle: 'Audit results',
   missingRunTitle: 'Audit run unavailable',
-  missingRunDescription: 'Open an audit from your history. Demo retries are available until the page is refreshed.',
+  missingRunDescription: 'Open an audit from your history.',
   actionsColumn: 'Actions',
   resultsLabel: 'Matching audit runs',
   emptyTitle: 'No matching audits',
@@ -31,8 +31,15 @@ export const auditsContent = {
   filtersLabel: 'Filter audit history',
   moduleTabsLabel: 'Audit modules',
   scoreLabel: 'Module score',
-  scoreUnavailable: 'Score unavailable',
-  checksLabel: 'Checks verified',
+  overallScore: 'Overall score',
+  coverageLabel: 'Coverage',
+  coverageHint: 'Coverage is the share of applicable checks that could be completed.',
+  scoringVersion: 'Scoring version',
+  category: 'Business category',
+  setCategory: 'Set a category from the lead',
+  categorySources: { model: 'Suggested category', manual: 'Set by your team', general: 'General profile' },
+  notAvailable: 'N/A',
+  checksLabel: 'Checks completed',
   findingsTitle: 'Verified findings',
   noFindings: 'No verified issues in the checked items.',
   awaitingFindings: 'Verified findings will appear here once checks are available.',
@@ -41,10 +48,9 @@ export const auditsContent = {
   observedLabel: 'Observed value',
   fixLabel: 'Recommended fix',
   viewReport: 'View report',
-  reviewReport: 'Review partial report',
-  reportReady: 'Sample report ready',
-  reportPartial: 'Agency review required',
-  reportApproved: 'Partial report approved',
+  reviewReport: 'Review report',
+  reportLabel: 'Report',
+  rerun: 'Run demo audit again',
   retry: 'Retry demo audit',
   retryQueued: 'Demo retry queued',
   viewRetry: 'View queued retry',
@@ -64,7 +70,7 @@ export const auditRunStatusLabels: Record<AuditModuleStatus, string> = {
 };
 
 export const auditRunStatusTones = { ...auditStatusTones, 'not-checked': 'neutral' } as const;
-export const auditStatuses = ['queued', 'processing', 'completed', 'partial', 'failed'] as const satisfies readonly AuditRunStatus[];
+export const auditStatuses = ['queued', 'running', 'completed', 'partial', 'failed'] as const satisfies readonly AuditRunStatus[];
 export const auditStatusOptions = [
   { value: '', label: auditsContent.allStatuses },
   ...auditStatuses.map((status) => ({ value: status, label: auditRunStatusLabels[status] })),
@@ -73,7 +79,7 @@ export const auditRunScopeOptions = [{ value: '', label: auditsContent.allScopes
 
 export const auditStatCards = [
   { label: 'Total runs', icon: ListChecks, statuses: auditStatuses, tone: 'neutral' },
-  { label: 'In progress', icon: Clock3, statuses: ['queued', 'processing'], tone: 'info' },
+  { label: 'In progress', icon: Clock3, statuses: ['queued', 'running'], tone: 'info' },
   { label: 'Completed', icon: CircleCheck, statuses: ['completed'], tone: 'success' },
   { label: 'Needs attention', icon: TriangleAlert, statuses: ['partial', 'failed'], tone: 'warning' },
 ] as const;
