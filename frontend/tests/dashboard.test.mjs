@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addLeadSchema } from '../src/features/leads/schemas/add-lead.ts';
+import { addLeadSchema, manualLeadSchema } from '../src/features/leads/schemas/add-lead.ts';
 import { getDashboardSummary, filterLeads } from '../src/features/dashboard/lib/dashboard-summary.ts';
 import { demoAppointments } from '../src/constants/appointment-fixtures.ts';
 import { demoAuditRuns } from '../src/constants/audit-fixtures.ts';
@@ -46,4 +46,13 @@ test('lead search supports case-insensitive names, websites, contacts, and email
   assert.equal(filterLeads(initialDashboardLeads, 'https://evergreen.example').length, 1);
   assert.equal(filterLeads(initialDashboardLeads, 'not-a-match').length, 0);
   assert.equal(filterLeads(initialDashboardLeads, '').length, initialDashboardLeads.length);
+});
+
+test('the manual form needs a city or Maps link only when Local SEO is in the scope', () => {
+  const getErrorFields = (changes) => manualLeadSchema.safeParse({ ...completeLead, location: ' ', mapsUrl: '', ...changes }).error?.issues.map(({ path }) => path[0]);
+  assert.deepEqual(getErrorFields({ auditScope: 'all' }), ['location']);
+  assert.deepEqual(getErrorFields({ auditScope: 'local', businessName: '' }), ['businessName', 'location']);
+  assert.equal(getErrorFields({ auditScope: 'all', location: 'Lahore, Pakistan' }), undefined);
+  assert.equal(getErrorFields({ auditScope: 'all', mapsUrl: 'https://maps.app.goo.gl/abc' }), undefined);
+  assert.equal(getErrorFields({ auditScope: 'technical' }), undefined);
 });

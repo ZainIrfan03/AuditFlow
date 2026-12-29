@@ -5,8 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.url_validator import check_public_url
-from app.audits.checks import can_run
-from app.audits.service import AuditNotAvailable, queue_audit, update_priority
+from app.audits.service import queue_audit, update_priority
 from app.leads.activity import log_activity
 from app.leads.priority import calculate_priority
 from app.leads.schemas import LeadDetails, LeadRequest, LeadSource
@@ -48,8 +47,6 @@ def add_lead(
     database: Session, values: LeadDetails, workspace_id: uuid.UUID, source: LeadSource, created_by: AgencyUser | None = None,
     category: str | None = None, run_audit: bool = False,
 ) -> Lead:
-    if run_audit and not can_run(values.audit_scope):
-        raise AuditNotAvailable
     normalized_url = check_public_url(values.website, get_settings().dns_timeout_seconds)
     score, breakdown = calculate_priority(values.phone, values.location)
     lead = Lead(

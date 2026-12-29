@@ -10,8 +10,6 @@ CheckState = Literal["passed", "warning", "failed", "not-checked", "inapplicable
 ModuleName = Literal["technical", "local", "optimization"]
 
 MODULES: tuple[ModuleName, ...] = ("technical", "local", "optimization")
-# Modules the engine can run. Local SEO and Website Optimization follow in Phase 4.
-AVAILABLE_MODULES: frozenset[ModuleName] = frozenset({"technical"})
 
 BOOKING_CATEGORIES = ("Restaurant", "Clinic", "Law Firm", "Salon", "Real Estate", "Digital Agency")
 
@@ -38,10 +36,6 @@ CATALOGUE = (
 
 def modules_in_scope(scope: str) -> list[ModuleName]:
     return [module for module in MODULES if scope in ("all", module)]
-
-
-def can_run(scope: str) -> bool:
-    return not AVAILABLE_MODULES.isdisjoint(modules_in_scope(scope))
 
 
 def expected_checks(module: ModuleName, category: str | None) -> list[Check]:

@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.audits.router import router as audits_router
-from app.audits.service import AuditAlreadyActive, AuditNotAvailable, AuditNotFound
+from app.audits.service import AuditAlreadyActive, AuditNotFound
 from app.auth.account_service import LinkNotValid
 from app.auth.dependencies import Database, RedisClient
 from app.auth.router import router as auth_router
@@ -46,12 +46,6 @@ def report_missing_audit(_: Request, __: AuditNotFound) -> JSONResponse:
 @app.exception_handler(AuditAlreadyActive)
 def report_active_audit(_: Request, __: AuditAlreadyActive) -> JSONResponse:
     return JSONResponse({"detail": "An audit is already queued or running for this lead."}, status_code=409)
-
-
-@app.exception_handler(AuditNotAvailable)
-def report_unavailable_audit(_: Request, __: AuditNotAvailable) -> JSONResponse:
-    message = "Only Technical SEO can be audited now. Choose Technical SEO or all audits."
-    return JSONResponse({"detail": message, "fields": [{"field": "auditScope", "message": message}]}, status_code=422)
 
 
 @app.exception_handler(LinkNotValid)

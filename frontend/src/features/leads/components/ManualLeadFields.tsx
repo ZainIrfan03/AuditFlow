@@ -14,7 +14,7 @@ export function ManualLeadFields({ names, register, errors }: ManualLeadFieldsPr
     <div className="manual-lead-fields">
       {names.map((name) => {
         const field = leadFormFields.find((item) => item.name === name)!;
-        return <InputField key={name} {...field} {...register(name)} error={errors[name]?.message} />;
+        return <InputField key={name} {...field} {...register(name, name === 'mapsUrl' ? { deps: 'location' } : undefined)} error={errors[name]?.message} />;
       })}
     </div>
   );

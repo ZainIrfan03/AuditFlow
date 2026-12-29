@@ -6,45 +6,71 @@
 import asyncio
 import logging
 import threading
+from datetime import UTC, datetime
 
+import httpx
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.audits.browser import RenderedPage, render_page
 from app.audits.fetcher import SafeFetcher
+from app.audits.google import PageSpeedClient, PlacesClient
+from app.audits.local import Business
+from app.audits.runner import AuditRunner
 from app.audits.service import STOPPED_REASON, claim_next_audit, fail_stopped_audits, finish_audit
-from app.audits.technical import TechnicalSeoAuditor
 from app.core.config import Settings, get_settings
 from app.core.database import get_engine
+from app.core.rate_limit import allow_request
 from app.core.redis_client import get_redis
-from app.models import Audit
+from app.models import Audit, Lead
 
 logger = logging.getLogger("auditflow.worker")
 IDLE_SECONDS = 2
 ERROR_SECONDS = 10
 
 
-async def audit_website(auditor: TechnicalSeoAuditor, fetcher: SafeFetcher, time_limit: float) -> None:
+async def audit_website(runner: AuditRunner, fetcher: SafeFetcher, audit: Audit, business: Business, time_limit: float) -> None:
     try:
         async with asyncio.timeout(time_limit):
-            await auditor.run()
+            await runner.run(audit.target_url, audit.audit_scope, business, audit.business_category)
     except TimeoutError:
         pass  # finished checks are kept, and the rest become "not checked"
     finally:
         await fetcher.aclose()
 
 
-def run_audit(audit: Audit, settings: Settings, fetcher: SafeFetcher | None = None) -> None:
+def create_runner(settings: Settings, fetcher: SafeFetcher) -> AuditRunner:
+    async def render(url: str) -> RenderedPage:
+        await fetcher.wait_for_turn(httpx.URL(url).raw_host.decode("ascii"))
+        return await render_page(url, settings.audit_user_agent, settings.audit_browser)
+
+    def is_lookup_allowed() -> bool:
+        name = f"places:{datetime.now(UTC):%Y-%m-%d}"
+        return allow_request(get_redis(), name, settings.google_places_daily_limit, window_seconds=24 * 60 * 60)
+
+    key = settings.google_api_key
+    return AuditRunner(
+        fetcher, render, bot_name=settings.audit_user_agent.split("/")[0],
+        places=PlacesClient(key, is_allowed=is_lookup_allowed) if key else None, pagespeed=PageSpeedClient(key) if key else None,
+    )
+
+
+def run_audit(audit: Audit, settings: Settings, runner: AuditRunner | None = None, fetcher: SafeFetcher | None = None) -> None:
+    with Session(get_engine()) as database:
+        lead = database.get(Lead, audit.lead_id)
+        if not lead:  # deleted after the audit was queued
+            return
+        business = Business(lead.business_name, lead.location, lead.maps_url)
     fetcher = fetcher or SafeFetcher(get_redis(), settings.audit_user_agent)
-    auditor = TechnicalSeoAuditor(fetcher, audit.target_url, bot_name=settings.audit_user_agent.split("/")[0])
-    failure = None
+    runner = runner or create_runner(settings, fetcher)
     try:
-        asyncio.run(audit_website(auditor, fetcher, settings.audit_time_limit_seconds))
-        failure = auditor.blocked_reason
+        asyncio.run(audit_website(runner, fetcher, audit, business, settings.audit_time_limit_seconds))
     except Exception:
         logger.exception("Audit %s stopped", audit.id)
-        failure = STOPPED_REASON if not auditor.results else None
+        if not runner.output.results:
+            runner.output.failure = STOPPED_REASON
     with Session(get_engine()) as database:
-        finish_audit(database, audit.id, auditor.results, failure)
+        finish_audit(database, audit.id, runner.output)
     logger.info("Audit %s finished", audit.id)
 
 

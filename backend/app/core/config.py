@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     audit_user_agent: str = "AuditFlow-Audit-Bot/1.0"
     audit_workers: int = 3
     audit_time_limit_seconds: int = 5 * 60
+    # Empty uses the first installed one of Chrome, Edge, and Playwright's Chromium.
+    audit_browser: Literal["", "chrome", "msedge", "chromium"] = ""
+    # Places API (New) and PageSpeed Insights. Without it, the checks that need them are "not checked".
+    google_api_key: str = ""
+    # Places is billed after a free monthly amount. This stops the lookups of one day.
+    google_places_daily_limit: int = 30
 
     app_url: str = "http://localhost:5173"
     email_mode: Literal["smtp", "file"] = "smtp"

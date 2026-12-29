@@ -6,7 +6,7 @@ import { SelectField } from '../../components/ui/SelectField';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
 import { auditScopeOptions, auditStatusLabels, crmStageLabels, crmStageTones, leadFormContent, leadFormFields, manualLeadContent } from '../../constants/leads';
-import { availableAuditModules, liveAuditContent, liveWorkspaceContent } from '../../constants/live-workspace';
+import { liveAuditContent, liveWorkspaceContent } from '../../constants/live-workspace';
 import { showApiError } from '../../lib/form-errors';
 import { leadDetailsPath, leadsRoute } from '../../constants/routes';
 import { workflowContent } from '../../constants/workspace-workflow';
@@ -49,7 +49,7 @@ function ManualLeadForm({ savedLead }: { savedLead?: Lead }) {
   const { register, reset, setError, watch, handleSubmit, submitLead, formState: { errors, isDirty, isSubmitting } } = useAddLeadForm((values) => submitValues(values), savedLead);
   const blocker = useUnsavedChanges(isDirty && !saved);
   const [website, location, mapsUrl, auditScope] = watch(['website', 'location', 'mapsUrl', 'auditScope']);
-  const readiness = getAuditReadiness({ website, location, mapsUrl, auditScope }, isLive ? availableAuditModules : undefined);
+  const readiness = getAuditReadiness({ website, location, mapsUrl, auditScope });
   const hasReadyModule = readiness.some(({ missing }) => !missing);
   const currentLead = leads.find(({ id }) => id === savedLead?.id);
   const isAuditInProgress = currentLead?.auditStatus === 'queued' || currentLead?.auditStatus === 'running';
@@ -91,7 +91,7 @@ function ManualLeadForm({ savedLead }: { savedLead?: Lead }) {
                 <ManualLeadFields names={manualLeadContent.contactFields} register={register} errors={errors} />
               </ManualLeadSection>
               <ManualLeadSection title={manualLeadContent.auditTitle} description={manualLeadContent.auditDescription} icon={ScanLine}>
-                <SelectField label={leadFormContent.scopeLabel} options={auditScopeOptions} {...register('auditScope')} error={errors.auditScope?.message} />
+                <SelectField label={leadFormContent.scopeLabel} options={auditScopeOptions} {...register('auditScope', { deps: 'location' })} error={errors.auditScope?.message} />
                 {(auditScope === 'all' || auditScope === 'local') && <p className="manual-lead-scope-hint">{manualLeadContent.localSeoHint}</p>}
               </ManualLeadSection>
               {Object.keys(errors).length > 0 && <p role="alert" className="input-field-error">{errors.root?.message ?? leadFormContent.errorSummary}</p>}

@@ -31,15 +31,13 @@ export function isGoogleMapsUrl(value: string) {
   return isGoogleDomain && (pathname === '/maps' || pathname.startsWith('/maps/'));
 }
 
-export function getAuditReadiness(
-  { website, location, mapsUrl, auditScope }: AuditReadinessInput, availableModules: readonly AuditModuleType[] = auditModuleTypes,
-) {
+export function getAuditReadiness({ website, location, mapsUrl, auditScope }: AuditReadinessInput) {
   const modules: readonly AuditModuleType[] = auditScope === 'all' ? auditModuleTypes : [auditScope];
   const hasWebsite = isHttpUrl(website);
   const hasLocation = Boolean(location.trim()) || isGoogleMapsUrl(mapsUrl);
 
   return modules.map((type) => ({
     type,
-    missing: !availableModules.includes(type) ? 'unavailable' as const : !hasWebsite ? 'website' as const : type === 'local' && !hasLocation ? 'location' as const : null,
+    missing: !hasWebsite ? 'website' as const : type === 'local' && !hasLocation ? 'location' as const : null,
   }));
 }

@@ -94,7 +94,7 @@ class SafeFetcher:
             url = clean_link(url, location) or location
 
     async def _request(self, url: str, redirects: int, read_body: bool) -> FetchedPage:
-        await self._wait_for_turn(httpx.URL(url).raw_host.decode("ascii"))
+        await self.wait_for_turn(httpx.URL(url).raw_host.decode("ascii"))
         try:
             # A new client for each request, so no cookie is ever sent back.
             client = httpx.AsyncClient(transport=self._transport, headers=self._headers, timeout=REQUEST_SECONDS, trust_env=False)
@@ -120,7 +120,7 @@ class SafeFetcher:
                 raise FetchFailed("The response is larger than 5 MB.")
         return bytes(body)
 
-    async def _wait_for_turn(self, hostname: str) -> None:
+    async def wait_for_turn(self, hostname: str) -> None:
         """At most one request per second to each host, shared by all workers."""
         while not self._redis.set(f"audit-turn:{hostname}", 1, nx=True, px=REQUEST_GAP_MS):
             await asyncio.sleep(0.1)

@@ -27,12 +27,12 @@ test('a stored lead shows its active audit first', () => {
   assert.equal(toLeadEvent({ ...activity, activityType: 'audit_failed' }).type, 'audit');
 });
 
-test('audits that are not available yet lower the coverage and block a run', () => {
+test('unchecked modules lower the coverage, and only Local SEO needs a location', () => {
   const technical = { type: 'technical', status: 'completed', checks: [{ code: 'TS-01', state: 'passed' }], score: 100 };
   const local = { type: 'local', status: 'not-checked', checks: [{ code: 'LS-01', state: 'not-checked' }] };
   assert.deepEqual(getAuditTotals([technical, local]), { score: 100, coverage: 50 });
-  const input = { website: 'https://cafe.test', location: 'Lahore', mapsUrl: '', auditScope: 'all' };
-  assert.deepEqual(getAuditReadiness(input, ['technical']).map(({ missing }) => missing), [null, 'unavailable', 'unavailable']);
+  const input = { website: 'https://cafe.test', location: '', mapsUrl: '', auditScope: 'all' };
+  assert.deepEqual(getAuditReadiness(input).map(({ missing }) => missing), [null, 'location', null]);
 });
 
 test('stored activities describe changed fields, source, and closing notes', () => {

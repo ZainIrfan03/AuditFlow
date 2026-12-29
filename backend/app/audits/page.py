@@ -15,10 +15,13 @@ CHALLENGE_TITLES = ("just a moment", "attention required! | cloudflare", "access
 UNSAFE_LINK = re.compile(r"log-?_?out|sign-?_?out|delete|remove|unsubscribe|add-to-cart|add_to_cart", re.IGNORECASE)
 MINIMUM_TEXT_LENGTH = 200
 
-# schema.org LocalBusiness and its subtypes, plus common Organization subtypes.
-BUSINESS_TYPES = frozenset("""
+# Common schema.org Organization types.
+ORGANIZATION_TYPES = frozenset("""
 Organization Corporation NGO EducationalOrganization GovernmentOrganization MedicalOrganization NewsMediaOrganization OnlineBusiness OnlineStore
 PerformingGroup SportsOrganization CollegeOrUniversity School Airline Consortium Cooperative LibrarySystem ResearchOrganization
+""".split())
+# LocalBusiness and its subtypes.
+LOCAL_BUSINESS_TYPES = frozenset("""
 LocalBusiness AnimalShelter ArchiveOrganization AutomotiveBusiness AutoBodyShop AutoDealer AutoPartsStore AutoRental AutoRepair AutoWash GasStation
 MotorcycleDealer MotorcycleRepair ChildCare Dentist DryCleaningOrLaundry EmergencyService FireStation Hospital PoliceStation EmploymentAgency
 EntertainmentBusiness AdultEntertainment AmusementPark ArtGallery Casino ComedyClub MovieTheater NightClub FinancialService AccountingService
@@ -50,8 +53,16 @@ def collapse(value: Any) -> str:
 
 
 @dataclass(frozen=True)
+class LocalBusinessData:
+    type: str
+    has_address: bool
+    has_telephone: bool
+
+
+@dataclass(frozen=True)
 class StructuredData:
     business_type: str | None
+    local_business: LocalBusinessData | None
     has_invalid_block: bool
 
 
@@ -101,6 +112,23 @@ class HtmlPage:
         return not self.heading_levels and self._text_length() < MINIMUM_TEXT_LENGTH and self._soup.find("script", src=True) is not None
 
     @property
+    def has_mobile_viewport(self) -> bool:
+        tags = self._soup.find_all("meta", attrs={"name": re.compile(r"^\s*viewport\s*$", re.IGNORECASE)})
+        return any(re.search(r"width\s*=\s*device-width", str(tag.get("content", "")), re.IGNORECASE) for tag in tags)
+
+    @property
+    def language(self) -> str:
+        """The two-letter language that the page declares, or an empty string."""
+        return collapse(self._soup.html.get("lang") if self._soup.html else "")[:2].lower()
+
+    @property
+    def contact_text(self) -> str:
+        """Text where a name, address, or phone number can appear, including link targets and structured data."""
+        targets = [str(tag["href"]) for tag in self._soup.find_all("a", href=re.compile(r"^\s*tel:", re.IGNORECASE))]
+        data = [tag.get_text() for tag in self._soup.find_all("script", type=re.compile(r"^\s*application/ld\+json", re.IGNORECASE))]
+        return " ".join([self.title, self._visible_text(), *targets, *data])
+
+    @property
     def internal_links(self) -> list[str]:
         """Different pages of this website, in document order."""
         links: dict[str, None] = {}
@@ -114,20 +142,27 @@ class HtmlPage:
     def structured_data(self) -> StructuredData:
         has_invalid_block = False
         business_type = None
+        local_businesses = []
         for tag in self._soup.find_all("script", type=re.compile(r"^\s*application/ld\+json", re.IGNORECASE)):
             try:
                 for item in _objects(json.loads(tag.get_text(), strict=False)):
-                    business_type = business_type or _business_type(item)
+                    business_type = business_type or _business_type(item, ORGANIZATION_TYPES | LOCAL_BUSINESS_TYPES)
+                    if local_type := _business_type(item, LOCAL_BUSINESS_TYPES):
+                        local_businesses.append(LocalBusinessData(local_type, bool(item.get("address")), bool(collapse(item.get("telephone")))))
             except (ValueError, RecursionError):
                 has_invalid_block = True
-        return StructuredData(business_type, has_invalid_block)
+        most_complete = max(local_businesses, key=lambda item: item.has_address + item.has_telephone, default=None)
+        return StructuredData(business_type, most_complete, has_invalid_block)
 
     def _text_length(self) -> int:
+        return len(self._visible_text())
+
+    def _visible_text(self) -> str:
         body = self._soup.body
         if not body:
-            return 0
+            return ""
         hidden = ("script", "style", "noscript", "template")
-        return len(collapse(" ".join(text for text in body.find_all(string=True) if text.parent.name not in hidden)))
+        return collapse(" ".join(text for text in body.find_all(string=True) if text.parent.name not in hidden))
 
 
 def _rel(tag: Tag) -> list[str]:
@@ -144,12 +179,12 @@ def _objects(value: Any) -> Iterator[dict]:
             yield from _objects(item)
 
 
-def _business_type(item: dict) -> str | None:
+def _business_type(item: dict, allowed: frozenset[str]) -> str | None:
     types = item.get("@type")
     if not collapse(item.get("name")):
         return None
     for name in types if isinstance(types, list) else [types]:
         short_name = str(name).rsplit("/", 1)[-1].removeprefix("schema:")
-        if short_name in BUSINESS_TYPES:
+        if short_name in allowed:
             return short_name
     return None

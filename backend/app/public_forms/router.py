@@ -6,7 +6,6 @@ from pydantic import EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.audits.checks import can_run
 from app.auth.dependencies import Database, RedisClient
 from app.core.rate_limit import allow_request
 from app.core.schemas import ApiModel, text
@@ -79,5 +78,5 @@ def submit_form(form_id: uuid.UUID, values: FormSubmission, request: Request, da
             maps_url=values.maps_url if lead_form.show_maps_url else "",
             audit_scope=lead_form.audit_scope,
         )
-        add_lead(database, details, workspace.id, source="hosted-form", run_audit=can_run(lead_form.audit_scope))
+        add_lead(database, details, workspace.id, source="hosted-form", run_audit=True)
     return {"status": "received"}

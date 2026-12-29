@@ -17,4 +17,11 @@ export const addLeadSchema = z.object({
   auditScope: z.enum(['all', 'technical', 'local', 'optimization']),
 });
 
+/** The agency's own form asks for a location, because the Google listing cannot be found without one. */
+export const manualLeadSchema = addLeadSchema.refine(
+  ({ auditScope, location, mapsUrl }) => auditScope === 'technical' || auditScope === 'optimization' || Boolean(location?.trim() || mapsUrl?.trim()),
+  // Shows this error together with the errors of the other fields.
+  { path: ['location'], message: leadFormContent.locationError, when: () => true },
+);
+
 export type AddLeadValues = z.infer<typeof addLeadSchema>;

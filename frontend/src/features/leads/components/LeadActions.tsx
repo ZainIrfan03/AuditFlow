@@ -6,7 +6,6 @@ import { Link } from 'react-router-dom';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { TextField } from '../../../components/ui/TextField';
 import { leadActionsContent } from '../../../constants/lead-actions';
-import { availableAuditModules, liveAuditContent } from '../../../constants/live-workspace';
 import { editLeadPath } from '../../../constants/routes';
 import { useWorkspace } from '../../../contexts/workspace-context';
 import { workflowContent } from '../../../constants/workspace-workflow';
@@ -44,10 +43,9 @@ export function LeadActions({ lead, lastCategory, onLeaveDrawer }: LeadActionsPr
   const hideDialog = () => setOpenDialog(undefined);
   const savedValues = addLeadSchema.safeParse(lead);
   const isAuditInProgress = lead.auditStatus === 'queued' || lead.auditStatus === 'running';
-  const readiness = getAuditReadiness(lead, isLive ? availableAuditModules : undefined);
+  const readiness = getAuditReadiness(lead);
   const canRunAudit = savedValues.success && readiness.some(({ missing }) => !missing);
-  const missingDetails = readiness.every(({ missing }) => missing === 'unavailable') ? liveAuditContent.unavailable : leadActionsContent.auditNeedsDetails;
-  const auditBlocker = isAuditInProgress ? workflowContent.auditActive : canRunAudit ? '' : missingDetails;
+  const auditBlocker = isAuditInProgress ? workflowContent.auditActive : canRunAudit ? '' : leadActionsContent.auditNeedsDetails;
 
   async function runAction(action: () => void | Promise<void>, onDone: () => void) {
     setActionError('');

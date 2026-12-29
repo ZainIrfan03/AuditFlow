@@ -8,10 +8,13 @@ import pytest
 
 from app.audits.checks import CATALOGUE, SCORING_VERSION
 from app.audits.fetcher import MAX_BODY_BYTES, FetchFailed, PinnedTransport, SafeFetcher, TooManyRedirects
+from app.audits.browser import BrowserUnavailable, RenderedPage
 from app.audits.findings import FINDINGS
+from app.audits.module import AuditOutput
 from app.audits.robots import parse_robots
 from app.audits.scoring import score_checks
 from app.audits.technical import TechnicalSeoAuditor
+from app.audits.visit import visit_page
 
 SITE = "https://shop.example/"
 PUBLIC_IP = "93.184.215.14"
@@ -57,10 +60,19 @@ GOOD_SITE = {
 }
 
 
-def audit(changes=None, requests=None):
-    auditor = TechnicalSeoAuditor(make_fetcher({**GOOD_SITE, **(changes or {})}, requests=requests), SITE, "test-bot")
-    asyncio.run(auditor.run())
-    return auditor
+async def no_browser(_):
+    raise BrowserUnavailable("No browser is installed.")
+
+
+def audit(changes=None, requests=None, render=no_browser):
+    async def run():
+        fetcher = make_fetcher({**GOOD_SITE, **(changes or {})}, requests=requests)
+        visit = await visit_page(fetcher, SITE, render)
+        output = AuditOutput(failure=visit.blocked_reason)
+        await TechnicalSeoAuditor(output, fetcher, visit, "test-bot").run()
+        return output
+
+    return asyncio.run(run())
 
 
 def states(auditor):
@@ -112,7 +124,7 @@ def test_reports_each_problem(changes, code, state):
 def test_every_problem_has_a_plain_text_finding():
     rules = {("TS-01", "failed"), ("TS-01", "warning"), ("TS-05", "failed"), ("TS-05", "warning"), ("TS-07", "failed"), ("TS-10", "failed"), ("TS-10", "warning")}
     assert rules <= FINDINGS.keys()
-    assert {code for code, _ in FINDINGS} == {check.code for check in CATALOGUE if check.module == "technical"}
+    assert {code for code, _ in FINDINGS} == {check.code for check in CATALOGUE}
 
 
 def test_redirects_are_counted():
@@ -131,10 +143,10 @@ def test_an_error_page_is_not_checked_for_content():
     assert states(auditor)["TS-07"] == "passed"
 
 
-@pytest.mark.parametrize("answer", [(403, ""), (429, ""), (503, ""), httpx.ConnectError("refused"), httpx.ReadTimeout("slow")])
+@pytest.mark.parametrize("answer", [(403, ""), (405, ""), (202, "", {"x-amzn-waf-action": "challenge"}), (429, ""), (503, ""), httpx.ConnectError("refused"), httpx.ReadTimeout("slow")])
 def test_an_unreachable_or_blocking_website_makes_no_claims(answer):
     auditor = audit({SITE: answer})
-    assert auditor.blocked_reason and not auditor.results
+    assert auditor.failure and set(states(auditor).values()) == {"not-checked"}
 
 
 def test_javascript_and_challenge_pages_are_not_judged():
@@ -142,6 +154,14 @@ def test_javascript_and_challenge_pages_are_not_judged():
     challenge = "<html><head><title>Just a moment...</title></head><body>Checking</body></html>"
     for content in (app_shell, challenge):
         assert states(audit({SITE: (200, content)}))["TS-03"] == "not-checked"
+
+
+def test_a_javascript_page_is_checked_after_the_browser_opened_it():
+    async def render(url):
+        return RenderedPage(url, 200, GOOD_PAGE.replace("Fresh bread</h1>", "Café</h1>"), 1000, True, ())
+
+    app_shell = '<html><body><div id="root"></div><script src="/app.js"></script></body></html>'
+    assert set(states(audit({SITE: (200, app_shell, {"content-type": "text/html; charset=latin-1"})}, render=render)).values()) == {"passed"}
 
 
 def test_a_short_page_with_a_script_is_still_checked():

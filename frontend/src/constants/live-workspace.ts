@@ -1,13 +1,9 @@
 import type { LeadSource } from '../types/api';
-import type { AuditModuleType } from '../types/audit';
-
-/** Local SEO and Website Optimization follow when their checks exist in the backend. */
-export const availableAuditModules: readonly AuditModuleType[] = ['technical'];
 
 export const liveWorkspaceContent = {
   signOut: 'Sign out',
   exitDemo: 'Exit demo',
-  leadPreviewNote: 'Saving adds this lead to your workspace. Only the Technical SEO audit is available now.',
+  leadPreviewNote: 'Saving adds this lead to your workspace. An audit starts only when you choose Save & run audit.',
   pendingEyebrow: 'Coming next',
   pendingDescription: 'This part of your workspace is not connected yet. You can see how it will work in the sample workspace.',
   openSample: 'Open sample workspace',
@@ -55,9 +51,6 @@ export const liveAuditContent = {
   queueAudit: 'Run audit',
   saveAndRun: 'Save & run audit',
   queuedConfirmation: 'The audit was added to the queue. Follow it on the Audits page.',
-  unavailable: 'Only the Technical SEO audit is available now. Set the audit scope to Technical SEO or all audits.',
-  unavailableModule: 'This audit is not available yet.',
-  comingNext: 'Coming next',
   retry: 'Run audit again',
   retryQueued: 'This run repeats an earlier audit.',
   viewRetry: 'View the new run',

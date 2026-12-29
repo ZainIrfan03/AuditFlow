@@ -28,7 +28,7 @@ Open <http://localhost:5173>. The development server passes `/api` requests to t
 | Settings and branding, including the logo | Connected |
 | Lead Form Setup, audit scope, publishing, public form at `/request/:formId`, website embed | Connected |
 | Technical SEO audit: queue, worker, 10 checks, score, coverage, findings with evidence, comparison | Connected |
-| Local SEO and Website Optimization audits | Not built yet; shown as "Not checked" |
+| Local SEO and Website Optimization audits | Connected; the Google listing and speed checks need an API key |
 | Reports, appointments | Sample workspace only; a real workspace shows "Coming next" |
 
 In development, emails are saved as text files in `backend/.data/emails` and are not sent.

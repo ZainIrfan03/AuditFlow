@@ -15,6 +15,7 @@ AUDIT_SCOPES = ("all", "technical", "local", "optimization")
 LEAD_SOURCES = ("manual", "hosted-form")
 AUDIT_STATUSES = ("queued", "running", "completed", "partial", "failed")
 MODULE_STATUSES = ("completed", "partial", "failed")
+EVIDENCE_TYPES = ("deterministic", "verification")
 CHECK_STATES = ("passed", "warning", "failed", "not-checked", "inapplicable")
 
 
@@ -136,6 +137,8 @@ class Audit(Base):
         CheckConstraint(one_of("audit_scope", AUDIT_SCOPES), name="ck_audits_audit_scope"),
         CheckConstraint(one_of("status", AUDIT_STATUSES), name="ck_audits_status"),
         CheckConstraint(one_of("technical_seo_status", MODULE_STATUSES), name="ck_audits_technical_seo_status"),
+        CheckConstraint(one_of("local_seo_status", MODULE_STATUSES), name="ck_audits_local_seo_status"),
+        CheckConstraint(one_of("website_opt_status", MODULE_STATUSES), name="ck_audits_website_opt_status"),
         Index("ix_audits_lead_id_created_at", "lead_id", "created_at"),
         Index("ix_audits_active_lead", "lead_id", unique=True, postgresql_where=text("status IN ('queued', 'running')")),
     )
@@ -148,9 +151,13 @@ class Audit(Base):
     audit_scope: Mapped[str] = mapped_column(String(20))
     business_category: Mapped[str | None] = mapped_column(String(30))
     status: Mapped[str] = mapped_column(String(20), server_default="queued", default="queued")
-    # Empty until the module has run. Phase 4 adds the columns of the other modules.
+    # Empty until the module has run, or when it is not in the scope.
     technical_seo_status: Mapped[str | None] = mapped_column(String(20))
     technical_seo_score: Mapped[int | None]
+    local_seo_status: Mapped[str | None] = mapped_column(String(20))
+    local_seo_score: Mapped[int | None]
+    website_opt_status: Mapped[str | None] = mapped_column(String(20))
+    website_opt_score: Mapped[int | None]
     overall_score: Mapped[int | None]
     overall_coverage: Mapped[int | None]
     scoring_config_version: Mapped[str] = mapped_column(String(20))
@@ -163,19 +170,24 @@ class Audit(Base):
 
 
 class AuditEvidence(Base):
-    """The outcome of one check. Phases 4 and 7 add verification and model rows."""
+    """The outcome of one check, or of one page element that was verified for it. Phase 7 adds model rows."""
 
     __tablename__ = "audit_evidence"
     __table_args__ = (
         CheckConstraint(one_of("check_state", CHECK_STATES), name="ck_audit_evidence_check_state"),
-        Index("ix_audit_evidence_audit_id_check_code", "audit_id", "check_code", unique=True),
+        CheckConstraint(one_of("source_type", EVIDENCE_TYPES), name="ck_audit_evidence_source_type"),
+        Index("ix_audit_evidence_audit_id", "audit_id"),
+        Index("ix_audit_evidence_one_result", "audit_id", "check_code", unique=True, postgresql_where=text("source_type = 'deterministic'")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     audit_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("audits.id", ondelete="CASCADE"))
     module_name: Mapped[str] = mapped_column(String(20))
+    source_type: Mapped[str] = mapped_column(String(20), server_default="deterministic", default="deterministic")
     check_code: Mapped[str] = mapped_column(String(10))
     check_state: Mapped[str] = mapped_column(String(20))
+    # Which element of the page was verified, such as link[4].
+    element_ref: Mapped[str | None] = mapped_column(String(40))
     measured_value: Mapped[str] = mapped_column(Text)
     source_url: Mapped[str] = mapped_column(Text)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
