@@ -60,11 +60,10 @@ export const auditModuleLabels = {
 
 export const auditRunStatusLabels: Record<AuditModuleStatus, string> = {
   ...auditStatusLabels,
-  queued: 'Queued',
   'not-checked': 'Not checked',
 };
 
-export const auditRunStatusTones = { ...auditStatusTones, queued: 'neutral', 'not-checked': 'neutral' } as const;
+export const auditRunStatusTones = { ...auditStatusTones, 'not-checked': 'neutral' } as const;
 export const auditStatuses = ['queued', 'processing', 'completed', 'partial', 'failed'] as const satisfies readonly AuditRunStatus[];
 export const auditStatusOptions = [
   { value: '', label: auditsContent.allStatuses },

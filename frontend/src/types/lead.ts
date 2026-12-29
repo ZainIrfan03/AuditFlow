@@ -1,5 +1,5 @@
 export type AuditScope = 'all' | 'technical' | 'local' | 'optimization';
-export type AuditStatus = 'not-started' | 'processing' | 'completed' | 'partial' | 'failed';
+export type AuditStatus = 'not-started' | 'queued' | 'processing' | 'completed' | 'partial' | 'failed';
 export type LeadPriority = 'high' | 'medium' | 'low' | 'not-scored';
 
 export interface Lead {

@@ -2,15 +2,17 @@ import { ArrowUpRight, FileText } from 'lucide-react';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { auditModuleLabels, auditRunStatusLabels, auditRunStatusTones } from '../../../constants/audits';
 import { workspaceReportsContent } from '../../../constants/workspace-reports';
-import type { AuditRecord } from '../../../types/audit';
-import type { LeadFormConfiguration } from '../../../types/lead-form';
-import type { WorkspaceSettings } from '../../../types/workspace-settings';
+import { workflowContent } from '../../../constants/workspace-workflow';
+import type { ReportSnapshot } from '../../../types/report';
 
-type ReportBranding = Pick<LeadFormConfiguration, 'agencyName' | 'brandColor' | 'logoDataUrl'>;
-type ReportAgencyProfile = Pick<WorkspaceSettings, 'contactEmail' | 'phone' | 'website' | 'location' | 'bookingUrl'>;
+const severityOrder = { high: 0, medium: 1, low: 2 };
 
-export function ClientReportPreview({ audit, branding, agencyProfile }: { audit: AuditRecord; branding: ReportBranding; agencyProfile: ReportAgencyProfile }) {
-  const findingsCount = audit.modules.reduce((total, module) => total + module.findings.length, 0);
+export function ClientReportPreview({ audit, branding, agencyProfile }: Pick<ReportSnapshot, 'audit' | 'branding' | 'agencyProfile'>) {
+  const verifiedFindings = audit.modules
+    .filter(({ status, checked }) => checked > 0 && (status === 'completed' || status === 'partial'))
+    .flatMap(({ type, findings }) => findings.map((finding) => ({ ...finding, type })))
+    .sort((first, second) => severityOrder[first.severity] - severityOrder[second.severity]);
+  const topActions = verifiedFindings.slice(0, 3);
   const completedModules = audit.modules.filter(({ status }) => status === 'completed').length;
 
   return (
@@ -30,12 +32,23 @@ export function ClientReportPreview({ audit, branding, agencyProfile }: { audit:
         <p>{workspaceReportsContent.preparedFor} <strong>{audit.lead.businessName}</strong></p>
         <p>{audit.report === 'partial' ? workspaceReportsContent.partialSummary : workspaceReportsContent.summaryDescription}</p>
         <dl>
-          <div><dt>{workspaceReportsContent.findingCount}</dt><dd>{findingsCount}</dd></div>
+          <div><dt>{workspaceReportsContent.findingCount}</dt><dd>{verifiedFindings.length}</dd></div>
           <div><dt>{workspaceReportsContent.modulesCompleted}</dt><dd>{completedModules} / {audit.modules.length}</dd></div>
         </dl>
       </section>
 
-      {audit.modules.map(({ type, status, score, note, findings }) => (
+      {topActions.length > 0 && (
+        <section className="client-report-actions" aria-labelledby="client-actions-title">
+          <h3 id="client-actions-title">{workflowContent.topActions}</h3>
+          <ol>{topActions.map(({ type, title, recommendation }) => (
+            <li key={`${type}-${title}`}><strong>{title}</strong><p>{recommendation}</p></li>
+          ))}</ol>
+        </section>
+      )}
+
+      <details className="client-report-findings">
+        <summary>{workflowContent.reportFindings}</summary>
+        {audit.modules.map(({ type, status, score, note, findings }) => (
         <section className="client-report-module" key={type}>
           <header>
             <h3>{auditModuleLabels[type]}</h3>
@@ -53,7 +66,8 @@ export function ClientReportPreview({ audit, branding, agencyProfile }: { audit:
             ))}</ul>
           ) : status === 'completed' && <p>{workspaceReportsContent.noFindings}</p>}
         </section>
-      ))}
+        ))}
+      </details>
       <footer className="client-report-contact">
         <div>
           <h3>{workspaceReportsContent.contactTitle}</h3>

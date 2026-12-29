@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, Ref } from 'react';
 import { formLabels } from '../../constants/forms';
 import '../../styles/forms.css';
 
@@ -8,6 +8,8 @@ interface TextFieldProps {
   label: string;
   value: string;
   onValueChange: (value: string) => void;
+  onBlur?: () => void;
+  inputRef?: Ref<HTMLInputElement | HTMLTextAreaElement>;
   placeholder?: string;
   type?: 'text' | 'email';
   autoComplete?: string;
@@ -18,7 +20,7 @@ interface TextFieldProps {
   error?: string;
 }
 
-export function TextField({ name, label, value, onValueChange, placeholder, type = 'text', autoComplete, required = false, maxLength, multiline = false, fullWidth = false, error }: TextFieldProps) {
+export function TextField({ name, label, value, onValueChange, onBlur, inputRef, placeholder, type = 'text', autoComplete, required = false, maxLength, multiline = false, fullWidth = false, error }: TextFieldProps) {
   const fieldId = useId();
   const errorId = `${fieldId}-error`;
   const fieldProps = {
@@ -32,6 +34,7 @@ export function TextField({ name, label, value, onValueChange, placeholder, type
     'aria-invalid': Boolean(error),
     'aria-describedby': error ? errorId : undefined,
     className: 'text-field-input',
+    onBlur,
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onValueChange(event.target.value),
   };
 
@@ -41,7 +44,7 @@ export function TextField({ name, label, value, onValueChange, placeholder, type
         {label}
         <span>{required ? formLabels.required : formLabels.optional}</span>
       </label>
-      {multiline ? <textarea {...fieldProps} rows={5} /> : <input {...fieldProps} type={type} />}
+      {multiline ? <textarea {...fieldProps} ref={inputRef as Ref<HTMLTextAreaElement>} rows={5} /> : <input {...fieldProps} ref={inputRef as Ref<HTMLInputElement>} type={type} />}
       {error && <p id={errorId} className="text-field-error">{error}</p>}
     </div>
   );

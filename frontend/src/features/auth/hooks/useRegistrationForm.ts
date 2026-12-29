@@ -9,7 +9,6 @@ export function useRegistrationForm() {
   const [isPreviewValidated, setIsPreviewValidated] = useState(false);
   const form = useForm<RegistrationValues>({ resolver: zodResolver(registrationSchema), defaultValues: initialRegistrationValues, mode: 'onTouched', reValidateMode: 'onChange' });
   const password = useWatch({ control: form.control, name: 'password' });
-  const selectedAccountType = useWatch({ control: form.control, name: 'accountType' });
 
   const submitRegistration = form.handleSubmit(() => {
     // Frontend-only milestone: never transmit, persist, or claim account creation.
@@ -18,5 +17,5 @@ export function useRegistrationForm() {
     form.resetField('confirmPassword');
   }, () => setIsPreviewValidated(false));
 
-  return { ...form, password, selectedAccountType, isPreviewValidated, submitRegistration, clearPreviewNotice: () => setIsPreviewValidated(false) };
+  return { ...form, password, isPreviewValidated, submitRegistration, clearPreviewNotice: () => setIsPreviewValidated(false) };
 }

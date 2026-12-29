@@ -13,7 +13,7 @@ import { appointmentHasEnded, timeZoneLabel } from './lib/appointment-dates';
 import './styles/appointments.css';
 
 export function AppointmentsPage() {
-  const { activity, leads, workspaceSettings: { timeZone, bookingUrl } } = useWorkspacePreview();
+  const { leads, workspaceSettings: { timeZone, bookingUrl } } = useWorkspacePreview();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<(typeof appointmentFilters)[number]['value']>('upcoming');
   const leadsById = new Map(leads.map((lead) => [lead.id, lead]));
@@ -38,7 +38,7 @@ export function AppointmentsPage() {
 
   return (
     <WorkspaceLayout pageTitle={appointmentDetails ? appointmentContent.detailsTitle : appointmentContent.title}
-      activity={activity} hideSearch searchQuery={search} onSearchChange={setSearch}>
+      hideSearch searchQuery={search} onSearchChange={setSearch}>
       {appointmentDetails ?? <div className="appointments-page">
         <header className="appointments-heading">
           <div><h1>{appointmentContent.title}</h1><p>{appointmentContent.description}</p></div>

@@ -20,20 +20,7 @@
   letter-spacing: -1.5px;
 }
 .contact-copy > p { color: var(--muted); font-size: 16px; line-height: 1.8; }
-.contact-points { display: grid; gap: 26px; margin-top: 36px; }
-.contact-points li { display: flex; align-items: flex-start; gap: 14px; }
-.contact-points li > span {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #aff7da;
-  color: var(--green);
-}
-.contact-points h3 { margin-bottom: 5px; font-size: 16px; font-weight: 750; }
-.contact-points p { color: var(--muted); font-size: 14px; line-height: 1.8; }
+.contact-demo-link { margin-top: 24px; white-space: normal; }
 .contact-form {
   padding: 34px;
   border: 1px solid var(--line);
@@ -63,5 +50,4 @@
   .contact-form-heading h3 { font-size: 20px; }
   .contact-form-heading p { font-size: 12px; }
   .contact-fields { grid-template-columns: 1fr; gap: 20px; }
-  .contact-points { margin-top: 28px; gap: 22px; }
 }

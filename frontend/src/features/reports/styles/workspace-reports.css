@@ -120,6 +120,12 @@
 .report-details { max-width: 1160px; margin-inline: auto; }
 .report-back, .report-source { justify-self: start; }
 .report-details-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 290px); gap: 20px; align-items: start; }
+.report-review-actions { display: grid; gap: 12px; }
+.report-version { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--report-line); border-radius: 10px; background: #fff; font-size: 13px; }
+.report-version time, .sample-report-page > p { color: var(--report-muted); font-size: 13px; }
+.sample-report-page { max-width: 840px; width: calc(100% - 32px); margin: 36px auto 64px; gap: 12px; }
+.sample-report-page > h1 { font-size: clamp(25px, 4vw, 36px); font-weight: 800; letter-spacing: -.045em; }
+.sample-report-page > a { justify-self: start; }
 .client-report, .report-delivery { padding: clamp(16px, 2.3vw, 26px); }
 .client-report { border-block-start-width: 4px; overflow-wrap: anywhere; }
 .client-report-brand { display: flex; align-items: center; gap: 12px; }
@@ -127,6 +133,13 @@
 .client-report-brand p { color: var(--report-muted); font-size: 13px; font-weight: 700; }
 .client-report-brand h2 { font-size: clamp(19px, 3vw, 26px); letter-spacing: -.04em; font-weight: 800; }
 .client-report-summary, .client-report-module { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--report-line); }
+.client-report-actions { margin-top: 16px; padding: 14px; border: 1px solid #dcece3; border-radius: 9px; background: var(--green-soft); }
+.client-report-actions ol { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 25px; }
+.client-report-actions li { padding-left: 4px; font-size: 13px; }
+.client-report-actions li::marker { color: var(--report-green-ink); font-weight: 800; }
+.client-report-actions li p { color: var(--report-muted); line-height: 1.55; }
+.client-report-findings { margin-top: 16px; }
+.client-report-findings > summary { padding: 11px 12px; border: 1px solid var(--report-line); border-radius: 8px; background: var(--report-wash); color: var(--report-green-ink); font-size: 14px; font-weight: 800; cursor: pointer; }
 .client-report h3 { font-size: 16px; font-weight: 800; }
 .client-report h4 { font-size: 14px; font-weight: 800; }
 .client-report-summary > p, .client-report-module p, .report-delivery > p, .report-delivery-feedback > p { margin-top: 7px; color: var(--report-muted); font-size: 13px; line-height: 1.6; }

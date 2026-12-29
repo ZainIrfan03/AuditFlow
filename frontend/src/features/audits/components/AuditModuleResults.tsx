@@ -42,7 +42,7 @@ function ModulePanel({ result }: { result: AuditModuleResult }) {
           </div>
           <div>
             <dt>{auditsContent.checksLabel}</dt>
-            <dd>{result.checked} <small>/ {result.total}</small></dd>
+            <dd>{result.total > 0 ? <>{result.checked} <small>/ {result.total}</small></> : auditsContent.scoreUnavailable}</dd>
           </div>
         </dl>
         {result.note && <p>{result.note}</p>}

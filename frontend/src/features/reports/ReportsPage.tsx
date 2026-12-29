@@ -16,7 +16,7 @@ export function ReportsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [emailFilter, setEmailFilter] = useState('');
   const normalizedQuery = search.trim().toLowerCase();
-  const { reports, activity } = reportPreview;
+  const { reports } = reportPreview;
   const visibleReports = reports.filter(({ audit: { lead }, status, emailStatus }) =>
     (!statusFilter || status === statusFilter) &&
     (!emailFilter || emailStatus === emailFilter) &&
@@ -36,7 +36,7 @@ export function ReportsPage() {
   }
 
   return (
-    <WorkspaceLayout pageTitle={workspaceReportsContent.title} activity={activity} hideSearch searchQuery={search} onSearchChange={setSearch}>
+    <WorkspaceLayout pageTitle={workspaceReportsContent.title} hideSearch searchQuery={search} onSearchChange={setSearch}>
       {reportDetails ?? (
         <div className="workspace-reports">
           <header className="reports-heading">

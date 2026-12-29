@@ -7,7 +7,7 @@ export function matchesCrmStage(lead: Lead, stage: string) {
   if (stage === 'new') return lead.crmStage.toLowerCase() === 'new lead';
   if (stage === 'report') return lead.crmStage === 'Report Ready';
   if (stage === 'meeting') return lead.crmStage === 'Meeting Booked';
-  if (stage === 'review') return lead.auditStatus === 'partial' || lead.crmStage === 'Review Needed';
+  if (stage === 'review') return lead.crmStage === 'Review Needed';
   return false;
 }
 

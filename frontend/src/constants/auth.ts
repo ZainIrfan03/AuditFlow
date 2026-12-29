@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, FileCheck2, ListFilter, Mail, ScanLine, UserRound } from 'lucide-react';
+import { Building2, Mail, UserRound } from 'lucide-react';
 
 export const authContent = {
   backHome: 'Back to home',
@@ -6,12 +6,9 @@ export const authContent = {
   sidebarEyebrow: 'BUILT AROUND YOUR AGENCY',
   sidebarTitle: 'From new leads to your next client.',
   sidebarDescription: 'Capture opportunities, uncover useful insights, and keep every client conversation moving in one workspace.',
-  workflowLabel: 'A simpler, connected workflow',
-  privacyTitle: 'A workspace of your own',
-  privacyDescription: 'Designed to keep your leads, reports, and appointments organized in one private place.',
+  demoLabel: 'Open sample workspace',
   title: 'Create your workspace',
   description: 'A few details, and a clearer way to work.',
-  accountTypeLabel: 'How do you work?',
   submitLabel: 'Create Workspace',
   submittingLabel: 'Checking your details...',
   signInPrompt: 'Already have an account?',
@@ -30,23 +27,12 @@ export const authContent = {
   confirmPasswordPlaceholder: 'Re-enter your password',
 };
 
-export const accountTypes = [
-  { value: 'agency', label: 'Agency', description: 'For your agency or consultancy', icon: Building2 },
-  { value: 'freelancer', label: 'Freelancer', description: 'For your independent practice', icon: UserRound },
-] as const;
 
 export const registrationFields = [
   { name: 'fullName', label: 'Full name', placeholder: 'Alex Morgan', autoComplete: 'name', icon: UserRound, maxLength: 100 },
   { name: 'email', label: 'Email address', placeholder: 'alex@agency.com', autoComplete: 'email', icon: Mail, type: 'email', maxLength: 254 },
   { name: 'workspaceName', label: 'Workspace name', placeholder: 'Your agency or business name', autoComplete: 'organization', icon: Building2, fullWidth: true, maxLength: 100 },
 ] as const;
-
-export const authWorkflowSteps = [
-  { title: 'Capture', description: 'Bring new inquiries into one place', icon: ListFilter },
-  { title: 'Audit', description: 'Find opportunities backed by evidence', icon: ScanLine },
-  { title: 'Report', description: 'Present clear insights in your brand', icon: FileCheck2 },
-  { title: 'Connect', description: 'Move toward a booked consultation', icon: CalendarDays },
-];
 
 export const registrationRules = { minimumPasswordLength: 12, maximumPasswordLength: 128, goodPasswordLength: 16, longPasswordLength: 20, maximumNameLength: 100 };
 export const registrationMessages = {

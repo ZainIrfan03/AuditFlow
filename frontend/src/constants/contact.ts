@@ -4,14 +4,11 @@ export const contactContent = {
   description: 'Have a question about AuditFlow or your agency’s workflow? Tell us a little about your business and what you have in mind.',
   formTitle: 'Get in touch',
   formDescription: 'Share your details and your question below.',
-  submitLabel: 'Send Message',
-  availabilityNotice: 'Frontend preview: message delivery is not connected yet. Your details will not be sent or saved.',
-  validNotice: 'Your form is ready. Message delivery will be available after the backend is connected. Nothing has been sent or saved.',
+  submitLabel: 'Validate message',
+  availabilityNotice: 'Form preview. Message delivery requires a backend connection.',
+  validNotice: 'Your message passed validation in this preview.',
   errorSummary: 'Please check the highlighted fields.',
-  points: [
-    { title: 'Built for your agency', description: 'Discuss lead capture, branded reports, and a simpler path to consultations.' },
-    { title: 'One connected workflow', description: 'Explore how the three audit modules fit into your client acquisition process.' },
-  ],
+  demoLabel: 'Explore the demo journey',
 };
 
 export const contactFields = [
@@ -23,11 +20,9 @@ export const contactFields = [
 
 export type ContactFieldName = (typeof contactFields)[number]['name'];
 export type ContactValues = Record<ContactFieldName, string>;
-export type ContactErrors = Partial<Record<ContactFieldName, string>>;
 
 export const initialContactValues: ContactValues = { fullName: '', email: '', agencyName: '', message: '' };
 export const contactValidation = {
-  emailPattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   minimumMessageLength: 10,
   required: 'Please complete this field.',
   invalidEmail: 'Enter a valid email address.',

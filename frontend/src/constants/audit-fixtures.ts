@@ -1,5 +1,7 @@
 import type { AuditRun } from '../types/audit';
 
+const evergreenCheckSets = { technical: 'technical-v1', local: 'local-v1', optimization: 'optimization-v1' } as const;
+
 export const demoAuditRuns = [
   {
     id: 'audit-cedar-local',
@@ -48,7 +50,7 @@ export const demoAuditRuns = [
     report: 'ready',
     modules: [
       {
-        type: 'technical', status: 'completed', checked: 10, total: 10, score: 84,
+        type: 'technical', status: 'completed', checked: 10, total: 10, checkSetId: evergreenCheckSets.technical, score: 84,
         findings: [{
           title: 'Homepage is missing a meta description',
           severity: 'medium',
@@ -58,7 +60,7 @@ export const demoAuditRuns = [
         }],
       },
       {
-        type: 'local', status: 'completed', checked: 6, total: 6, score: 81,
+        type: 'local', status: 'completed', checked: 6, total: 6, checkSetId: evergreenCheckSets.local, score: 81,
         findings: [{
           title: 'Contact number differs from the business listing',
           severity: 'medium',
@@ -68,13 +70,49 @@ export const demoAuditRuns = [
         }],
       },
       {
-        type: 'optimization', status: 'completed', checked: 8, total: 8, score: 76,
+        type: 'optimization', status: 'completed', checked: 8, total: 8, checkSetId: evergreenCheckSets.optimization, score: 76,
         findings: [{
           title: 'Large image slows the mobile homepage',
           severity: 'high',
           explanation: 'The main image is the largest asset in the sample mobile check.',
           recommendation: 'Serve an appropriately sized WebP image and reserve space for it in the layout.',
           evidence: { source: 'https://evergreen.example/', observedValue: 'Homepage hero image transfer size: 1.8 MB.' },
+        }],
+      },
+    ],
+  },
+  {
+    id: 'audit-evergreen-before',
+    leadId: 'lead-evergreen',
+    scope: 'all',
+    status: 'completed',
+    requestedAt: '2026-11-14T13:30:00Z',
+    modules: [
+      {
+        type: 'technical', status: 'completed', checked: 10, total: 10, checkSetId: evergreenCheckSets.technical, score: 72,
+        findings: [{
+          title: 'Homepage has no canonical URL', severity: 'medium',
+          explanation: 'The homepage is available without a declared preferred URL.',
+          recommendation: 'Declare the preferred homepage URL with a canonical tag.',
+          evidence: { source: 'https://evergreen.example/', observedValue: 'No canonical tag in the inspected document.' },
+        }],
+      },
+      {
+        type: 'local', status: 'completed', checked: 6, total: 6, checkSetId: evergreenCheckSets.local, score: 81,
+        findings: [{
+          title: 'Contact number differs from the business listing', severity: 'medium',
+          explanation: 'The website and sample listing show different contact numbers.',
+          recommendation: 'Use the same customer contact number in both places.',
+          evidence: { source: 'https://evergreen.example/contact', observedValue: 'Website: +1 202-555-0148. Sample listing: +1 202-555-0164.' },
+        }],
+      },
+      {
+        type: 'optimization', status: 'completed', checked: 8, total: 8, checkSetId: evergreenCheckSets.optimization, score: 61,
+        findings: [{
+          title: 'Large image slows the mobile homepage', severity: 'high',
+          explanation: 'The main image is the largest asset in the sample mobile check.',
+          recommendation: 'Serve a smaller image sized for the mobile viewport.',
+          evidence: { source: 'https://evergreen.example/', observedValue: 'Homepage hero image transfer size: 2.6 MB.' },
         }],
       },
     ],

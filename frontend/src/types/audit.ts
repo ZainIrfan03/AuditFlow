@@ -1,6 +1,6 @@
 import type { AuditScope, AuditStatus, Lead } from './lead';
 
-export type AuditRunStatus = Exclude<AuditStatus, 'not-started'> | 'queued';
+export type AuditRunStatus = Exclude<AuditStatus, 'not-started'>;
 export type AuditModuleType = Exclude<AuditScope, 'all'>;
 export type AuditModuleStatus = AuditRunStatus | 'not-checked';
 
@@ -20,6 +20,7 @@ export interface AuditModuleResult {
   status: AuditModuleStatus;
   checked: number;
   total: number;
+  checkSetId?: string;
   score?: number;
   note?: string;
   findings: readonly AuditFinding[];

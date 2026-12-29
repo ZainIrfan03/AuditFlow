@@ -7,9 +7,22 @@ export const appointmentDetailsSegment = ':appointmentId';
 export const settingsRoute = '/settings';
 export const calendlySettingsPath = `${settingsRoute}?section=calendly`;
 export const leadsRoute = '/leads';
+export const dashboardRoute = '/dashboard';
+export const demoJourneyRoute = `${dashboardRoute}/demo`;
+export const attentionPath = `${dashboardRoute}#needs-attention`;
+export const brandingSettingsPath = `${settingsRoute}?section=branding`;
+export const sampleReportRoute = '/sample-report/:auditId';
+
+export function sampleReportPath(auditId: string) {
+  return `/sample-report/${encodeURIComponent(auditId)}`;
+}
 
 export function leadDetailsPath(leadId: string) {
   return `${leadsRoute}?lead=${encodeURIComponent(leadId)}`;
+}
+
+export function editLeadDraftPath(leadId: string) {
+  return `${leadsRoute}/new?draft=${encodeURIComponent(leadId)}`;
 }
 
 export function auditResultPath(auditId: string) {

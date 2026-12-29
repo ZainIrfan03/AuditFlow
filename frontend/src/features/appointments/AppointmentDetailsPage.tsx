@@ -4,6 +4,7 @@ import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { appointmentContent, appointmentStatusLabels, appointmentStatusTones } from '../../constants/appointments';
 import { appointmentsRoute, leadDetailsPath, reportDetailsPath } from '../../constants/routes';
+import { workflowContent } from '../../constants/workspace-workflow';
 import type { AppointmentRecord } from '../../types/appointment';
 import { formatAppointmentDate, formatAppointmentTime, timeZoneLabel } from './lib/appointment-dates';
 
@@ -36,7 +37,8 @@ export function AppointmentDetailsPage() {
 }
 
 function AppointmentOverview({ appointment, timeZone }: { appointment: AppointmentRecord; timeZone: string }) {
-  const { lead, startsAt, bookingTimeZone, durationMinutes, auditId } = appointment;
+  const { lead, startsAt, bookingTimeZone, durationMinutes, auditId, source } = appointment;
+  const bookingChannel = source === 'report' ? workflowContent.bookedFromReport : source === 'direct' ? workflowContent.directBooking : workflowContent.sourceUnknown;
 
   return (
     <div className="appointment-detail-grid">
@@ -80,6 +82,14 @@ function AppointmentOverview({ appointment, timeZone }: { appointment: Appointme
           <Link className="button button--primary" to={leadDetailsPath(lead.id)}><UserRound size={16} aria-hidden="true" />{appointmentContent.viewLead}</Link>
           {auditId && <Link className="button button--secondary" to={reportDetailsPath(auditId)}><FileText size={16} aria-hidden="true" />{appointmentContent.viewReport}</Link>}
         </div>
+      </section>
+      <section className="appointment-detail-card" aria-labelledby="appointment-attribution-title">
+        <header><span className="appointment-icon"><FileText size={20} aria-hidden="true" /></span><h2 id="appointment-attribution-title">{workflowContent.attribution}</h2></header>
+        <dl className="appointment-detail-fields">
+          <div><dt>{workflowContent.referral}</dt><dd>{lead.source || appointmentContent.unknownDetails}</dd></div>
+          <div><dt>{workflowContent.bookingChannel}</dt><dd>{bookingChannel}</dd></div>
+          <div><dt>{workflowContent.provider}</dt><dd>{workflowContent.calendly}</dd></div>
+        </dl>
       </section>
     </div>
   );

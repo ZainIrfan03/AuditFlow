@@ -1,12 +1,13 @@
-import { ShieldCheck } from 'lucide-react';
-import { authContent, authWorkflowSteps } from '../../../constants/auth';
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { authContent } from '../../../constants/auth';
+import { dashboardRoute } from '../../../constants/routes';
 
 export function AuthStory() {
   return (
     <aside className="auth-story">
       <div><span className="auth-story-eyebrow">{authContent.sidebarEyebrow}</span><h2>{authContent.sidebarTitle}</h2><p>{authContent.sidebarDescription}</p></div>
-      <div className="auth-story-workflow"><span>{authContent.workflowLabel}</span><ol>{authWorkflowSteps.map(({ title, description, icon: Icon }) => <li key={title}><span className="auth-workflow-icon"><Icon size={18} aria-hidden="true" /></span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol></div>
-      <div className="auth-story-privacy"><ShieldCheck size={20} aria-hidden="true" /><div><h3>{authContent.privacyTitle}</h3><p>{authContent.privacyDescription}</p></div></div>
+      <Link className="auth-story-demo" to={dashboardRoute}>{authContent.demoLabel}<ArrowRight size={17} aria-hidden="true" /></Link>
     </aside>
   );
 }

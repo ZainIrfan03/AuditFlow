@@ -12,7 +12,7 @@ import './styles/audits.css';
 const emptyFilters = { q: '', status: '', scope: '' };
 
 export function AuditsPage() {
-  const { audits, activity } = useAuditPreview();
+  const { audits } = useAuditPreview();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => ({
     q: searchParams.get('q') ?? '',
@@ -39,7 +39,7 @@ export function AuditsPage() {
   }
 
   return (
-    <WorkspaceLayout pageTitle={auditsContent.title} activity={activity} hideSearch searchQuery={search} onSearchChange={(value) => updateFilter('q', value)}>
+    <WorkspaceLayout pageTitle={auditsContent.title} hideSearch searchQuery={search} onSearchChange={(value) => updateFilter('q', value)}>
       <div className="audits-page">
         <div className="audits-page-heading">
           <div><h1>{auditsContent.title}</h1><p>{auditsContent.description}</p></div>

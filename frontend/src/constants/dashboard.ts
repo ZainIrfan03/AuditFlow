@@ -1,9 +1,9 @@
 import { CalendarDays, CircleCheck, FileText, LayoutDashboard, ListChecks, Settings2, UsersRound, UserPlus } from 'lucide-react';
 import type { Lead } from '../types/lead';
-import { appointmentsRoute, auditsRoute, leadsRoute, reportsRoute, settingsRoute } from './routes.ts';
+import { appointmentsRoute, auditsRoute, dashboardRoute, leadsRoute, reportsRoute, settingsRoute } from './routes.ts';
 
 export const workspaceNavigation = [
-  { label: 'Overview', icon: LayoutDashboard, href: '/dashboard', available: true },
+  { label: 'Overview', icon: LayoutDashboard, href: dashboardRoute, available: true },
   { label: 'Leads', icon: UsersRound, href: leadsRoute, available: true },
   { label: 'Audits', icon: ListChecks, href: auditsRoute, available: true },
   { label: 'Reports', icon: FileText, href: reportsRoute, available: true },
@@ -19,13 +19,13 @@ export const dashboardContent = {
   sidebarNote: 'Your agency. One connected workflow.',
   exitLabel: 'Exit preview',
   overviewLabel: 'Overview',
+  playDemoJourney: 'Play Demo Journey',
   breadcrumb: 'Workspace',
   searchPlaceholder: 'Search leads...',
   searchLabel: 'Search recent leads by business, contact, email, or website',
   clearSearch: 'Clear search',
   menuLabel: 'Open workspace navigation',
   closeMenu: 'Close workspace navigation',
-  activityButton: 'View sample notifications',
   profileButton: 'Open profile menu',
   publicSite: 'View public website',
   previewLabel: 'Demo workspace',

@@ -3,17 +3,15 @@ import { authContent, registrationFields, registrationRules } from '../../../con
 import { InputField } from '../../../components/ui/InputField';
 import { PasswordField } from '../../../components/ui/PasswordField';
 import { useRegistrationForm } from '../hooks/useRegistrationForm';
-import { AccountTypePicker } from './AccountTypePicker';
 import { PasswordLength } from './PasswordLength';
 
 export function RegistrationForm() {
-  const { register, formState: { errors, isSubmitting }, password, selectedAccountType, isPreviewValidated, submitRegistration, clearPreviewNotice } = useRegistrationForm();
+  const { register, formState: { errors, isSubmitting }, password, isPreviewValidated, submitRegistration, clearPreviewNotice } = useRegistrationForm();
 
   return (
     <div className="registration-panel">
       <div className="registration-heading"><h1>{authContent.title}</h1><p>{authContent.description}</p></div>
       <form onSubmit={submitRegistration} onChange={clearPreviewNotice} noValidate aria-describedby="registration-preview-note">
-        <AccountTypePicker register={register} selectedAccountType={selectedAccountType} />
         <div className="registration-fields">
           {registrationFields.map((field) => <InputField key={field.name} {...field} {...register(field.name)} error={errors[field.name]?.message} required />)}
           <PasswordField label={authContent.passwordLabel} placeholder={authContent.passwordPlaceholder} {...register('password')} autoComplete="new-password" maxLength={registrationRules.maximumPasswordLength} error={errors.password?.message} required />

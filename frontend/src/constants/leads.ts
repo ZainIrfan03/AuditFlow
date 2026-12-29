@@ -5,21 +5,22 @@ export const auditScopeOptions = [
   { value: 'optimization', label: 'Website Optimization' },
 ] as const;
 
-export const auditStatusLabels = { 'not-started': 'Not started', processing: 'Processing', completed: 'Completed', partial: 'Partial', failed: 'Failed' };
+export const auditStatusLabels = { 'not-started': 'Not started', queued: 'Queued', processing: 'Processing', completed: 'Completed', partial: 'Partial', failed: 'Failed' };
 export const priorityLabels = { high: 'High', medium: 'Medium', low: 'Low', 'not-scored': 'Not scored' };
-export const auditStatusTones = { 'not-started': 'neutral', processing: 'info', completed: 'success', partial: 'warning', failed: 'danger' } as const;
+export const auditStatusTones = { 'not-started': 'neutral', queued: 'info', processing: 'info', completed: 'success', partial: 'warning', failed: 'danger' } as const;
 export const priorityTones = { high: 'warning', medium: 'info', low: 'neutral', 'not-scored': 'neutral' } as const;
 export const leadFormContent = {
   title: 'Add New Lead',
   description: 'Save a lead now and fill in the remaining details later.',
   scopeLabel: 'Audit scope',
-  saveLabel: 'Save demo lead',
+  saveLabel: 'Save draft',
   cancelLabel: 'Cancel',
-  previewNote: 'This demo lead appears in open CRM tabs. Each tab clears its demo records on refresh. Saving does not start an audit or send email.',
+  previewNote: 'Demo leads and queued audit runs appear in open CRM tabs and reset on refresh. Scanning and email delivery require a connected backend.',
   errorSummary: 'Please check the highlighted fields.',
   requiredError: 'Enter a business name.',
   emailError: 'Enter a valid email address.',
   urlError: 'Use a full http:// or https:// website URL.',
+  mapsUrlError: 'Use a Google Maps or Google Business Profile link.',
   lengthError: 'Please shorten this value.',
   source: 'Manual entry · demo',
   newStage: 'New lead',
@@ -35,7 +36,6 @@ export const leadFormContent = {
   sourceLabel: 'Source',
   noValue: 'Not provided',
   detailsTitle: 'Lead details',
-  detailsNote: 'Demo record. Audit results, delivery, and appointments will be connected in later milestones.',
 };
 
 export const leadFormFields = [
@@ -60,9 +60,11 @@ export const manualLeadContent = {
   auditTitle: 'Audit preferences',
   auditDescription: 'Choose which audits this lead should receive when an audit is started.',
   saveSummary: 'When you save',
+  readinessDescription: 'Check which requested modules have enough input to queue.',
   saveSummaryDescription: 'The record appears in Leads with the following status.',
   newTabHint: 'Opens in a new tab',
   savedTitle: 'Lead added',
+  updatedTitle: 'Lead updated',
   viewLeads: 'View Leads',
   addAnother: 'Add another lead',
   localSeoHint: 'For Local SEO, adding a business location or Google Maps link helps identify the right listing.',

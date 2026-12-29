@@ -1,13 +1,10 @@
 import { CirclePlus, Flag, UsersRound } from 'lucide-react';
-import { auditScopeOptions } from './leads';
+import { auditScopeOptions, auditStatusLabels } from './leads';
 
 export const crmContent = {
   title: 'Leads', eyebrow: 'YOUR OPPORTUNITIES',
   description: 'Keep every inquiry organized, from first contact to consultation.',
   setupLabel: 'Lead Form Setup', addLabel: 'Add New Lead',
-  setupTitle: 'Make your next first impression count.',
-  setupDescription: 'Customize your branded lead form, choose the audit scope, and preview the prospect experience.',
-  setupAction: 'Configure lead form',
   recordsTitle: 'Your lead directory', recordsDescription: 'Verified progress. Clear priorities. One place to follow up.',
   statusFilter: 'Audit status', priorityFilter: 'Priority', scopeFilter: 'Audit scope',
   clearFilters: 'Clear filters', filteredLabel: 'Filtered results',
@@ -32,7 +29,7 @@ export const crmStatCards = [
   { key: 'high', label: 'High priority', description: 'Actionable opportunities', icon: Flag },
 ] as const;
 
-export const crmStatusOptions = [{ value: 'all', label: 'All statuses' }, { value: 'not-started', label: 'Not started' }, { value: 'processing', label: 'Processing' }, { value: 'completed', label: 'Completed' }, { value: 'partial', label: 'Partial' }, { value: 'failed', label: 'Failed' }];
+export const crmStatusOptions = [{ value: 'all', label: 'All statuses' }, ...Object.entries(auditStatusLabels).map(([value, label]) => ({ value, label }))];
 export const crmPriorityOptions = [{ value: 'all', label: 'All priorities' }, { value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }, { value: 'low', label: 'Low' }, { value: 'not-scored', label: 'Not scored' }];
 export const crmPageSize = 6;
 export const crmScopeOptions = [{ value: 'all-scopes', label: 'All audit scopes' }, ...auditScopeOptions];

@@ -9,6 +9,8 @@ export function ProductSection() {
 
   return (
     <section className="section product-section" id="product" ref={sectionRef} aria-labelledby="product-heading">
+      <span className="landing-section-anchor" id="features" aria-hidden="true" />
+      <span className="landing-section-anchor" id="how-it-works" aria-hidden="true" />
       <div className="container">
         <div className="product-heading"><div><span className="product-eyebrow">{productContent.eyebrow}</span><h2 id="product-heading">{productContent.title}</h2></div><p>{productContent.description}</p></div>
         <div className="product-showcase">

@@ -1,14 +1,15 @@
 import { Info, MessageSquare } from 'lucide-react';
 import { TextField } from '../../../components/ui/TextField';
+import { Controller } from 'react-hook-form';
 import { contactContent, contactFields } from '../../../constants/contact';
 import { useContactForm } from '../hooks/useContactForm';
 
 export function ContactForm() {
-  const { values, errors, isValidated, updateField, handleSubmit } = useContactForm();
-  const hasErrors = Object.values(errors).some(Boolean);
+  const { control, formState: { errors }, isValidated, submitContact, clearNotice } = useContactForm();
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate aria-labelledby="contact-form-title" aria-describedby="contact-availability">
+    <form className="contact-form" onSubmit={submitContact} onChange={clearNotice} noValidate aria-labelledby="contact-form-title" aria-describedby="contact-availability">
       <div className="contact-form-heading">
         <span className="icon-tile"><MessageSquare size={23} aria-hidden="true" /></span>
         <div>
@@ -17,13 +18,12 @@ export function ContactForm() {
         </div>
       </div>
       <div className="contact-fields">
-        {contactFields.map((field) => (
-          <TextField
-            key={field.name}
-            {...field}
-            value={values[field.name]}
-            error={errors[field.name]}
-            onValueChange={(fieldValue) => updateField(field.name, fieldValue)}
+        {contactFields.map((fieldConfig) => (
+          <Controller key={fieldConfig.name} name={fieldConfig.name} control={control}
+            render={({ field, fieldState }) => (
+              <TextField {...fieldConfig} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur}
+                inputRef={field.ref} error={fieldState.error?.message} />
+            )}
           />
         ))}
       </div>

@@ -1,4 +1,5 @@
-.product-section { background: #fff; border-bottom: 1px solid var(--line); }
+.product-section { position: relative; background: #fff; border-bottom: 1px solid var(--line); }
+.landing-section-anchor { position: absolute; top: 0; scroll-margin-top: 30px; }
 .product-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; margin-bottom: 40px; }
 .product-eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.7px; }
 .product-heading h2 { max-width: 520px; margin-top: 16px; font-size: 40px; font-weight: 800; letter-spacing: -1.6px; line-height: 1.2; }

@@ -44,7 +44,7 @@ export function SettingsPage() {
   });
 
   return (
-    <WorkspaceLayout pageTitle={settingsContent.title} activity={form.workspace.activity} hideSearch searchQuery="" onSearchChange={() => {}}>
+    <WorkspaceLayout pageTitle={settingsContent.title} hideSearch searchQuery="" onSearchChange={() => {}}>
       <div className="settings-page">
         <header className="settings-heading"><h1>{settingsContent.title}</h1><p>{settingsContent.description}</p></header>
         <div className="settings-tabs" role="tablist" aria-label={settingsContent.navigation} onKeyDown={handleTabKeys}>
